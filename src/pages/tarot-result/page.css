@@ -1,0 +1,295 @@
+/* 塔罗结果页私有样式：只读展示，阅读宽度由 Page 默认控制 */
+
+.page.tarot-result {
+  background: var(--grad-page);
+}
+
+.tarot-result__empty {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.tarot-result__empty-text {
+  margin: 0;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-body-lg);
+}
+
+.result-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.result-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tarot-result__title {
+  margin: 0;
+  color: var(--fg-strong);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 700;
+  letter-spacing: calc(var(--rpx) * 4);
+}
+
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--rpx) * 12);
+}
+
+.result-meta__pill {
+  box-sizing: border-box;
+  height: calc(var(--rpx) * 48);
+  padding: 0 calc(var(--rpx) * 22);
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--gold-soft);
+  font-size: var(--fs-note);
+}
+
+.result-meta__pill--muted {
+  border-color: var(--line-strong);
+  color: var(--fg-muted);
+}
+
+.result-meta__time {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.tarot-result__summary {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid var(--gold-deep);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--fg-strong);
+  font-family: var(--font-serif);
+  font-size: var(--fs-body-lg);
+  line-height: 1.8;
+}
+
+.result-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.result-section__title {
+  margin: 0;
+  color: var(--gold-bright);
+  font-family: var(--font-serif);
+  font-size: var(--fs-subtitle);
+  font-weight: 700;
+  letter-spacing: calc(var(--rpx) * 4);
+}
+
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card-row {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.card-row__thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--rpx) * 120);
+  height: calc(var(--rpx) * 168);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  background: var(--grad-tarot-card);
+}
+
+.card-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-row__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-bright);
+  font-family: var(--font-serif);
+  font-size: var(--fs-subtitle);
+}
+
+.card-row__reversed {
+  position: absolute;
+  left: calc(var(--rpx) * 10);
+  bottom: calc(var(--rpx) * 10);
+  box-sizing: border-box;
+  height: calc(var(--rpx) * 36);
+  padding: 0 calc(var(--rpx) * 12);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: rgba(19, 12, 38, 0.82);
+  color: var(--gold-soft);
+  font-size: var(--fs-caption);
+}
+
+.card-row__body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rpx) * 6);
+}
+
+.card-row__name {
+  margin: 0;
+  color: var(--fg-strong);
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+
+.card-row__pos {
+  margin: 0;
+  color: var(--gold-soft);
+  font-size: var(--fs-note);
+}
+
+.card-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--rpx) * 10);
+  margin-top: calc(var(--rpx) * 4);
+}
+
+.card-row__tag {
+  box-sizing: border-box;
+  height: calc(var(--rpx) * 40);
+  padding: 0 calc(var(--rpx) * 14);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--fg-lavender);
+  font-size: var(--fs-caption);
+}
+
+.interp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.interp-item {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.interp-item__label {
+  margin: 0 0 var(--space-2);
+  color: var(--gold-soft);
+  font-family: var(--font-serif);
+  font-size: var(--fs-body-lg);
+  font-weight: 700;
+}
+
+.interp-item__text {
+  margin: 0 0 var(--space-2);
+  color: var(--fg-strong);
+  font-size: var(--fs-body);
+  line-height: 1.85;
+}
+
+.interp-item__caution {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+}
+
+.result-closing {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid var(--gold-deep);
+  color: var(--fg-lavender);
+  font-family: var(--font-serif);
+  font-size: var(--fs-body-lg);
+  line-height: 1.85;
+}
+
+.result-disclaimer {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+}
+
+.result-foot {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rpx) * 8);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.result-foot__line {
+  margin: 0;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+}
+
+.result-foot__line--muted {
+  color: var(--fg-muted);
+}
+
+.tarot-result__actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-bottom: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .card-row {
+    flex-direction: column;
+  }
+
+  .card-row__thumb {
+    width: 100%;
+    height: calc(var(--rpx) * 240);
+  }
+}

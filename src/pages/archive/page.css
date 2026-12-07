@@ -1,0 +1,185 @@
+/* 梦境档案页私有样式 */
+.archive-page .page__body {
+  padding-top: 0;
+}
+
+.archive-head {
+  margin: calc(var(--rpx) * 42) calc(var(--rpx) * 4) calc(var(--rpx) * 26);
+}
+
+.archive-title {
+  font-size: calc(var(--rpx) * 48);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.archive-count {
+  margin-top: calc(var(--rpx) * 10);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+/* ---------- 关键词筛选 ---------- */
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  padding: calc(var(--rpx) * 18) var(--space-3);
+  border: calc(var(--rpx) * 2) solid var(--border-gold);
+  border-radius: var(--radius-md);
+  background: rgba(199, 175, 116, 0.1);
+}
+
+.filter-label {
+  color: var(--gold-soft);
+  font-size: var(--fs-note);
+}
+
+.filter-clear {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 主题列表 ---------- */
+.archive-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--rpx) * 20);
+  margin-top: calc(var(--rpx) * 20);
+}
+
+.theme-card {
+  overflow: hidden;
+  border: calc(var(--rpx) * 2) solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--purple-wash);
+  transition:
+    transform var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.theme-card:hover {
+  background: var(--surface-3);
+  transform: scale(0.99);
+}
+
+.theme-card__main {
+  display: block;
+  width: 100%;
+  min-height: calc(var(--rpx) * 180);
+  padding: var(--card-pad-y) var(--card-pad-x);
+  color: inherit;
+  text-align: left;
+}
+
+.theme-name {
+  display: block;
+  font-size: var(--fs-title);
+}
+
+.theme-meta {
+  display: block;
+  margin-top: calc(var(--rpx) * 10);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.theme-latest {
+  display: block;
+  margin-top: calc(var(--rpx) * 10);
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+}
+
+.theme-summary {
+  display: block;
+  margin-top: calc(var(--rpx) * 10);
+  overflow: hidden;
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-actions {
+  display: flex;
+  border-top: calc(var(--rpx) * 2) solid var(--line-subtle);
+}
+
+.theme-action {
+  flex: 1;
+  height: calc(var(--rpx) * 72);
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+}
+
+.theme-action + .theme-action {
+  border-left: calc(var(--rpx) * 2) solid var(--line-subtle);
+}
+
+.theme-action:hover {
+  background: var(--surface-2);
+}
+
+.theme-action--primary {
+  color: var(--gold-soft);
+}
+
+/* ---------- 空态 ---------- */
+.archive-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--rpx) * 88) 0 calc(var(--rpx) * 80);
+  text-align: center;
+}
+
+.archive-empty-icon {
+  position: relative;
+  width: calc(var(--rpx) * 132);
+  height: calc(var(--rpx) * 132);
+  margin-bottom: var(--space-4);
+  border: calc(var(--rpx) * 2) solid var(--border-soft-2);
+  border-radius: 50%;
+  background: var(--surface-1);
+}
+
+.archive-empty-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--rpx) * 64);
+  height: calc(var(--rpx) * 64);
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: var(--glow-moon);
+  opacity: 0.9;
+  transform: translate(-72%, -64%);
+}
+
+.archive-empty-title {
+  color: var(--fg-1);
+  font-size: var(--fs-body-lg);
+}
+
+.archive-empty-note {
+  margin-top: var(--space-2);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 1.6;
+}
+
+.archive-empty .archive-empty-cta {
+  width: calc(var(--rpx) * 320);
+  height: var(--btn-h-sm);
+  margin-top: var(--space-5);
+  font-size: var(--fs-body-lg);
+}
+
+@media (min-width: 1024px) {
+  .archive-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

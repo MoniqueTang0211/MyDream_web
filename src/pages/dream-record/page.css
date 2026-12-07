@@ -1,0 +1,112 @@
+/* 记录 / 编辑 / 续梦页私有样式 */
+.dream-record-page .page__body {
+  padding-top: 0;
+}
+
+.form {
+  padding-top: calc(var(--rpx) * 44);
+}
+
+.record-banner {
+  margin-bottom: var(--space-4);
+  padding: calc(var(--rpx) * 20) var(--space-3);
+  border: calc(var(--rpx) * 2) solid var(--border-gold);
+  border-radius: var(--radius-md);
+  background: rgba(199, 175, 116, 0.1);
+}
+
+.record-banner__title {
+  color: var(--gold-soft);
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+}
+
+.record-banner__note {
+  margin-top: calc(var(--rpx) * 6);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+}
+
+.field-label {
+  display: block;
+  margin: calc(var(--rpx) * 34) calc(var(--rpx) * 4) calc(var(--rpx) * 18);
+  color: var(--fg-body);
+  font-size: var(--fs-body);
+}
+
+.title-input,
+.dream-input {
+  display: block;
+  width: 100%;
+  border: calc(var(--rpx) * 2) solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--fg-1);
+  font-family: inherit;
+  font-size: max(16px, var(--fs-lead));
+}
+
+.title-input {
+  height: var(--btn-h);
+  padding: 0 var(--space-4);
+}
+
+.dream-input {
+  height: calc(var(--rpx) * 360);
+  padding: calc(var(--rpx) * 26) var(--space-4);
+  line-height: calc(var(--rpx) * 44);
+  resize: none;
+}
+
+.title-input:focus,
+.dream-input:focus {
+  border-color: var(--border-active);
+}
+
+.title-input::placeholder,
+.dream-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.field-note,
+.privacy-note {
+  margin: calc(var(--rpx) * 10) calc(var(--rpx) * 4) 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+}
+
+.privacy-note {
+  margin-top: calc(var(--rpx) * 14);
+}
+
+.moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mood-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--rpx) * 58);
+  padding: 0 var(--space-3);
+  border: calc(var(--rpx) * 2) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--fg-secondary);
+  font-size: var(--fs-body);
+  line-height: 1;
+}
+
+.mood-chip.is-selected {
+  border-color: var(--border-active);
+  background: var(--border-active-bg);
+  color: #ffffff;
+}
+
+.record-submit {
+  margin-top: calc(var(--rpx) * 52);
+}

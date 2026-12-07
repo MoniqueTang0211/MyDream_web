@@ -1,0 +1,178 @@
+/* 梦境广场（只读示例）页私有样式 */
+.square-page .page__body {
+  padding-top: 0;
+}
+
+.square-head {
+  margin: calc(var(--rpx) * 40) calc(var(--rpx) * 4) 0;
+}
+
+.square-title {
+  font-size: var(--fs-display);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.square-intro {
+  margin-top: calc(var(--rpx) * 14);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+}
+
+/* ---------- 排序 ---------- */
+.sort-row {
+  display: flex;
+  gap: calc(var(--rpx) * 30);
+  margin: var(--space-4) calc(var(--rpx) * 4) var(--space-3);
+}
+
+.sort-item {
+  padding-bottom: calc(var(--rpx) * 6);
+  border-bottom: calc(var(--rpx) * 2) solid transparent;
+  color: var(--fg-muted);
+  font-size: var(--fs-note);
+  text-align: left;
+}
+
+.sort-item.active {
+  border-bottom-color: var(--gold);
+  color: var(--fg-1);
+}
+
+/* ---------- 卡片 ---------- */
+.post-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--rpx) * 16);
+}
+
+.post-card {
+  display: block;
+  width: 100%;
+  padding: var(--card-pad-y) var(--card-pad-x);
+  border: calc(var(--rpx) * 2) solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  color: inherit;
+  text-align: left;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.post-card:hover {
+  background: var(--surface-2);
+}
+
+.post-top {
+  display: flex;
+  align-items: center;
+}
+
+.post-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--rpx) * 68);
+  height: calc(var(--rpx) * 68);
+  margin-right: calc(var(--rpx) * 16);
+  border: calc(var(--rpx) * 2) solid var(--border-soft-2);
+  border-radius: 50%;
+  background: var(--purple-wash);
+  color: var(--gold-soft);
+  font-size: var(--fs-body);
+}
+
+.post-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-name {
+  display: block;
+  color: var(--fg-body);
+  font-size: var(--fs-note);
+}
+
+.post-time {
+  display: block;
+  margin-top: calc(var(--rpx) * 4);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.post-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--rpx) * 40);
+  padding: 0 calc(var(--rpx) * 14);
+  border: calc(var(--rpx) * 2) solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  color: var(--gold-soft);
+  font-size: calc(var(--rpx) * 18);
+  line-height: 1;
+}
+
+.post-summary {
+  display: -webkit-box;
+  margin-top: calc(var(--rpx) * 20);
+  overflow: hidden;
+  color: var(--fg-body);
+  font-size: var(--fs-body-lg);
+  line-height: calc(var(--rpx) * 44);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.post-summary.is-expanded {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: calc(var(--rpx) * 20);
+}
+
+.post-tag {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--rpx) * 44);
+  padding: 0 calc(var(--rpx) * 18);
+  border: calc(var(--rpx) * 2) solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--fg-secondary);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+
+.post-counts {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--rpx) * 20);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.post-toggle {
+  color: var(--fg-tertiary);
+}
+
+.square-foot {
+  margin-top: var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .post-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

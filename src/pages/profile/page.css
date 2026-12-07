@@ -1,0 +1,101 @@
+/* 我的页私有样式 */
+.profile-page .page__body {
+  padding-top: 0;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  height: calc(var(--rpx) * 180);
+  margin-top: calc(var(--rpx) * 42);
+  padding: var(--card-pad-y) var(--space-4);
+  border: calc(var(--rpx) * 2) solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--purple-wash);
+}
+
+.avatar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--rpx) * 104);
+  height: calc(var(--rpx) * 104);
+  margin-right: var(--space-3);
+  border: calc(var(--rpx) * 2) solid rgba(247, 244, 236, 0.36);
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-size: calc(var(--rpx) * 36);
+}
+
+.profile-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name {
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+
+.profile-note {
+  margin-top: calc(var(--rpx) * 10);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+.profile-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: calc(var(--rpx) * 42);
+  padding: 0 calc(var(--rpx) * 14);
+  border: calc(var(--rpx) * 2) solid var(--border-soft-2);
+  border-radius: var(--radius-pill);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+
+.menu {
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: calc(var(--rpx) * 104);
+  padding: 0 var(--card-pad-x);
+  border-bottom: calc(var(--rpx) * 2) solid var(--line-subtle);
+  color: inherit;
+  font-size: var(--fs-body-lg);
+  text-align: left;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.menu-row:last-child {
+  border-bottom: 0;
+}
+
+.menu-row:hover,
+.menu-row:active {
+  background: var(--surface-2);
+}
+
+.menu-arrow {
+  color: var(--fg-tertiary);
+  font-size: calc(var(--rpx) * 34);
+}
+
+.profile-foot {
+  margin: var(--space-5) calc(var(--rpx) * 6) 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.8;
+  text-align: center;
+}

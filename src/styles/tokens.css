@@ -1,0 +1,150 @@
+/* ============================================================
+ * 设计 Token
+ * 与原生小程序 app.wxss 一一对应。
+ * 所有 rpx 数值统一折算为 calc(var(--rpx) * N)。
+ * ============================================================ */
+
+:root {
+  /* 折算基准：750rpx = 100vw；桌面封顶，避免字号失控 */
+  --rpx: clamp(0.4px, 0.133333vw, 0.6667px);
+
+  /* ---------- 基础夜色 ---------- */
+  --bg-base: #17182f;
+  --bg-deep: #12152a;
+  --bg-elevated: #24204a;
+  --bg-tarot: #110b29;
+  --bg-tarot-alt: #2a1b4d;
+  --bg-tarot-card: #21153d;
+
+  /* ---------- 文本 ---------- */
+  --fg-1: #f7f4ec;
+  --fg-strong: #fdfbf7;
+  --fg-on-light: #282742;
+  --fg-body: rgba(247, 244, 236, 0.72);
+  --fg-secondary: rgba(247, 244, 236, 0.66);
+  --fg-tertiary: rgba(247, 244, 236, 0.52);
+  --fg-muted: rgba(247, 244, 236, 0.44);
+  --fg-lavender: #b3a8d4;
+
+  /* ---------- 强调色 ---------- */
+  --gold: #c7af74;
+  --gold-soft: #d6c89d;
+  --gold-bright: #f7d08a;
+  --gold-deep: #f2c166;
+  --purple-soft: #b9aed1;
+  --cream: #f7f3e8;
+
+  /* ---------- 插画（月亮 / 云 / 星点，仅 CSS 绘制使用） ---------- */
+  --illu-moon: #f4f0e8;
+  --illu-moon-shadow: #69618f;
+  --illu-cloud-hi: #ffffff;
+  --illu-cloud-mid: #f1f3ff;
+  --illu-cloud-low: #dde2f8;
+  --illu-cloud-low-2: #d9def6;
+  --illu-star: #ffffff;
+
+  /* ---------- 面 / 线 ---------- */
+  --surface-1: rgba(247, 244, 236, 0.04);
+  --surface-2: rgba(247, 244, 236, 0.06);
+  --surface-3: rgba(247, 244, 236, 0.08);
+  --line-subtle: rgba(247, 244, 236, 0.06);
+  --line: rgba(247, 244, 236, 0.1);
+  --line-strong: rgba(247, 244, 236, 0.12);
+  --border-soft: rgba(199, 191, 224, 0.1);
+  --border-soft-2: rgba(199, 191, 224, 0.12);
+  --border-gold: rgba(199, 175, 116, 0.14);
+  --border-tarot: rgba(247, 208, 138, 0.55);
+  --border-active: rgba(185, 174, 209, 0.65);
+  --border-active-bg: rgba(185, 174, 209, 0.22);
+  --purple-wash: rgba(104, 91, 154, 0.28);
+
+  /* ---------- 渐变 ---------- */
+  --grad-page:
+    radial-gradient(circle at 82% 10%, rgba(147, 133, 192, 0.18), transparent 28%),
+    linear-gradient(155deg, #24204a 0%, #17182f 72%, #12152a 100%);
+  --grad-card: linear-gradient(145deg, rgba(104, 91, 154, 0.74), rgba(54, 54, 96, 0.82));
+  --grad-card-soft: linear-gradient(145deg, rgba(104, 91, 154, 0.66), rgba(54, 54, 96, 0.78));
+  --grad-record: linear-gradient(90deg, #45425f 0%, #32344f 100%);
+  --grad-tarot-page: linear-gradient(180deg, #110b29 0%, #2a1b4d 100%);
+  --grad-tarot-card: linear-gradient(135deg, #2a1b4d, #110b29);
+
+  /* ---------- 字体 ---------- */
+  --font-sans: 'viewpage0-9', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Noto Serif SC', 'Songti SC', serif;
+
+  /* ---------- 字阶 ---------- */
+  --fs-caption: max(12px, calc(var(--rpx) * 20));
+  --fs-note: max(12px, calc(var(--rpx) * 22));
+  --fs-body: max(14px, calc(var(--rpx) * 24));
+  --fs-body-lg: max(15px, calc(var(--rpx) * 26));
+  --fs-lead: max(16px, calc(var(--rpx) * 28));
+  --fs-title-sm: calc(var(--rpx) * 30);
+  --fs-subtitle: max(15px, calc(var(--rpx) * 30));
+  --fs-title: calc(var(--rpx) * 32);
+  --fs-title-lg: calc(var(--rpx) * 34);
+  --fs-display: calc(var(--rpx) * 42);
+  --fs-hero: calc(var(--rpx) * 68);
+
+  /* ---------- 间距 / 圆角 / 尺寸 ---------- */
+  --space-1: calc(var(--rpx) * 8);
+  --space-2: calc(var(--rpx) * 16);
+  --space-3: calc(var(--rpx) * 24);
+  --space-4: calc(var(--rpx) * 32);
+  --space-5: calc(var(--rpx) * 40);
+  --space-6: calc(var(--rpx) * 56);
+  --space-7: calc(var(--rpx) * 64);
+  --gutter: calc(var(--rpx) * 32);
+  --gutter-wide: calc(var(--rpx) * 40);
+  --card-pad-y: calc(var(--rpx) * 28);
+  --card-pad-x: calc(var(--rpx) * 30);
+  --radius-xs: calc(var(--rpx) * 8);
+  --radius-sm: calc(var(--rpx) * 12);
+  --radius-md: calc(var(--rpx) * 16);
+  --radius-lg: calc(var(--rpx) * 24);
+  --radius-card: calc(var(--rpx) * 28);
+  --radius-xl: calc(var(--rpx) * 48);
+  --radius-pill: calc(var(--rpx) * 999);
+  --radius-btn: calc(var(--rpx) * 18);
+  --radius-btn-tarot: calc(var(--rpx) * 46);
+  --status-safe: calc(var(--rpx) * 72);
+  --nav-h: calc(var(--rpx) * 86);
+  --btn-h: calc(var(--rpx) * 92);
+  --btn-h-sm: calc(var(--rpx) * 82);
+  --tabbar-h: calc(var(--rpx) * 116);
+  --tabbar-space: calc(var(--rpx) * 188);
+  --page-bottom: calc(var(--rpx) * 60);
+
+  /* ---------- 阴影 / 动效 / 层级 ---------- */
+  --shadow-card: 0 calc(var(--rpx) * 24) calc(var(--rpx) * 60) rgba(6, 4, 22, 0.55);
+  --shadow-float: 0 calc(var(--rpx) * 10) calc(var(--rpx) * 30) rgba(247, 208, 138, 0.38);
+  --glow-gold: 0 0 calc(var(--rpx) * 28) rgba(247, 208, 138, 0.55);
+  --glow-moon: 0 0 calc(var(--rpx) * 34) rgba(244, 240, 232, 0.26);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 420ms;
+  --dur-ritual: 5s;
+  --z-content: 2;
+  --z-nav: 5;
+  --z-tabbar: 20;
+
+  /* ---------- Web 基线（非小程序原生 token） ---------- */
+  --page-pad-x: calc(var(--rpx) * 32);
+  --shell-max: 1200px;
+  --content-max: 760px;
+  --aside-w: 320px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --z-modal: 100;
+  --z-toast: 110;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad-x: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-pad-x: 48px;
+  }
+}

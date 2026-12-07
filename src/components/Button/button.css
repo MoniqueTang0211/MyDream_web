@@ -1,0 +1,62 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--rpx) * 8);
+  height: var(--btn-h);
+  padding: 0 var(--space-4);
+  border: calc(var(--rpx) * 2) solid transparent;
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.btn--primary {
+  background: var(--cream);
+  color: var(--fg-on-light);
+}
+
+.btn--secondary {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--fg-1);
+}
+
+.btn--ghost {
+  background: var(--surface-2);
+  color: var(--fg-secondary);
+}
+
+.btn--sm {
+  height: var(--btn-h-sm);
+  font-size: var(--fs-body-lg);
+}
+
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.btn__spinner {
+  width: 1em;
+  height: 1em;
+  border: calc(var(--rpx) * 2) solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 600ms linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
