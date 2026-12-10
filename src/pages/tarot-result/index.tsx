@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Page } from '@/components';
 import { copy } from '@/config/copy';
-import { getImage } from '@/knowledge/tarot-images';
 import { tarot as tarotService } from '@/services';
 import type { TarotDetail } from '@/services/types';
 import './page.css';
@@ -60,35 +59,36 @@ export default function TarotResultPage() {
             <h2 className="result-section__title">抽到的牌</h2>
             <ul className="card-list">
               {detail.cards.map((card) => {
-                const imgSrc = getImage(card.image);
+                // detail 阶段已由 service 拼好完整地址，这里直接用，避免二次拼接
+                const imgSrc = card.image || '';
                 return (
-                <li key={card.position} className="card-row">
-                  <div className="card-row__thumb">
+                <li key={card.position} className="card-item">
+                  <div className="card-item__thumb">
+                    <span className="card-item__placeholder" aria-hidden="true">
+                      {card.symbol}
+                    </span>
                     {imgSrc ? (
                       <img
                         src={imgSrc}
                         alt={card.name}
                         loading="lazy"
+                        className={card.reversed ? 'is-reversed' : undefined}
                         onError={(event) => {
                           (event.currentTarget as HTMLImageElement).style.display = 'none';
                         }}
                       />
-                    ) : (
-                      <span className="card-row__placeholder" aria-hidden="true">
-                        {card.symbol}
-                      </span>
-                    )}
+                    ) : null}
                     {card.reversed ? (
-                      <span className="card-row__reversed">{copy.tarot.reversedTag}</span>
+                      <span className="card-item__reversed">{copy.tarot.reversedTag}</span>
                     ) : null}
                   </div>
-                  <div className="card-row__body">
-                    <h3 className="card-row__name">{card.name}</h3>
-                    <p className="card-row__pos">{card.positionLabel}</p>
+                  <div className="card-item__body">
+                    <h3 className="card-item__name">{card.name}</h3>
+                    <p className="card-item__pos">{card.positionLabel}</p>
                     {card.keywords.length ? (
-                      <div className="card-row__tags">
+                      <div className="card-item__tags">
                         {card.keywords.map((word) => (
-                          <span key={word} className="card-row__tag">
+                          <span key={word} className="card-item__tag">
                             {word}
                           </span>
                         ))}

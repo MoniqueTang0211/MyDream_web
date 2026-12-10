@@ -1,15 +1,13 @@
 /**
- * 牌面图地址：由「云存储前缀 + 固定路径」拼出来，不需要逐张登记 fileID。
+ * 牌面图地址：按「前缀 + {cardId}.webp」拼出来，不需要逐张登记 fileID。
  *
- * 配置步骤（Web 静态站）：
- *   1. 把 {cardId}.webp 上传到 CDN 的 tarot 目录，
- *      cardId 取 tarot-cards.ts 的 id，例如 fool.webp / high-priestess.webp
- *   2. 在 .env 中填写 VITE_TAROT_IMAGE_BASE=https://cdn.example.com/tarot
- *      （也可沿用 config/features.ts 的 cloudFileBase）
- *   3. 把 features.tarotImageEnabled 改为 true
+ * 解析顺序：
+ *   1. .env 的 VITE_TAROT_IMAGE_BASE（静态 CDN，形如 https://cdn.example.com/tarot）
+ *   2. config/features.ts 的 cloudFileBase（旧的云存储前缀）
+ *   3. 随包资源 public/tarot（默认，部署后即 `${BASE_URL}tarot`）
  *
- * 未配置或未开启时返回空串，页面自动回退到 tarot-cards.ts 的 symbol 字符，
- * 因此本地开发、断网、图片 404 都不会白屏。
+ * 开关见 features.tarotImageEnabled；关闭时返回空串，页面回退到
+ * tarot-cards.ts 的 symbol 字符，因此断网、图片 404 都不会白屏。
  */
 import { cloudFileBase, tarotImageEnabled } from '../config/features';
 
@@ -20,14 +18,19 @@ export const IMAGE_EXT = 'webp';
 const envBase = String(import.meta.env.VITE_TAROT_IMAGE_BASE || '').trim();
 
 function resolveBase(): string {
-  return (envBase || String(cloudFileBase)).replace(/\/+$/, '');
+  const remote = (envBase || String(cloudFileBase)).replace(/\/+$/, '');
+  if (remote) return remote;
+
+  // 随包资源：public/tarot 在构建后位于站点根目录，BASE_URL 兼容子路径部署
+  const baseUrl = String(import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  return `${baseUrl}/${IMAGE_DIR}`;
 }
 
 export function enabled(): boolean {
-  return !!tarotImageEnabled && !!resolveBase();
+  return tarotImageEnabled;
 }
 
 export function getImage(cardId?: string | null): string {
   if (!enabled() || !cardId) return '';
-  return `${resolveBase()}/${IMAGE_DIR}/${cardId}.${IMAGE_EXT}`;
+  return `${resolveBase()}/${cardId}.${IMAGE_EXT}`;
 }

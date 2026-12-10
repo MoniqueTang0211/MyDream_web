@@ -38,6 +38,12 @@ export type Dream = {
   themeId?: string;
   /** 续梦来源段落；空表示主题根梦 */
   parentId?: string;
+  /** 归属用户；游客为空字符串 */
+  userId?: string;
+  /** 服务端同步版本号，0 表示尚未同步 */
+  serverVersion?: number;
+  /** 软删除时间戳，0 表示未删除 */
+  deletedAt?: number;
 };
 
 export type DreamInput = {
@@ -55,6 +61,12 @@ export type DreamTheme = {
   rootId: string;
   createdAt: number;
   updatedAt: number;
+  /** 归属用户；游客为空字符串 */
+  userId?: string;
+  /** 服务端同步版本号，0 表示尚未同步 */
+  serverVersion?: number;
+  /** 软删除时间戳，0 表示未删除 */
+  deletedAt?: number;
 };
 
 export type DreamThemeSummary = DreamTheme & {
@@ -165,6 +177,12 @@ export type TarotReading = {
   readingKey: string;
   readingAt: number;
   createdAt: number;
+  /** 归属用户；游客为空字符串 */
+  userId?: string;
+  /** 服务端同步版本号，0 表示尚未同步 */
+  serverVersion?: number;
+  /** 软删除时间戳，0 表示未删除 */
+  deletedAt?: number;
 };
 
 export type TarotDetailCard = TarotSelection & {
@@ -200,6 +218,12 @@ export type Alarm = {
   enabled: boolean;
   createdAt: number;
   updatedAt: number;
+  /** 归属用户；游客为空字符串 */
+  userId?: string;
+  /** 服务端同步版本号，0 表示尚未同步 */
+  serverVersion?: number;
+  /** 软删除时间戳，0 表示未删除 */
+  deletedAt?: number;
 };
 
 export type AlarmSummaryFields = {

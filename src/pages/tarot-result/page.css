@@ -98,44 +98,55 @@
   letter-spacing: calc(var(--rpx) * 4);
 }
 
+/* 牌面横向排列：始终一行，桌面端放大；宽高比锁定 3:5，避免移动端裁切 */
 .card-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.card-row {
-  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   gap: var(--space-4);
-  padding: var(--space-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
 }
 
-.card-row__thumb {
+.card-item {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--rpx) * 10);
+  text-align: center;
+}
+
+.card-item__thumb {
   position: relative;
-  flex: 0 0 auto;
-  width: calc(var(--rpx) * 120);
-  height: calc(var(--rpx) * 168);
-  border-radius: var(--radius-xs);
+  width: 100%;
+  aspect-ratio: 3 / 5;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--grad-tarot-card);
+  box-shadow: 0 calc(var(--rpx) * 12) calc(var(--rpx) * 30) rgba(8, 5, 20, 0.55);
 }
 
-.card-row__thumb img {
+.card-item__thumb img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
-.card-row__placeholder {
-  width: 100%;
-  height: 100%;
+.card-item__thumb img.is-reversed {
+  transform: rotate(180deg);
+}
+
+.card-item__placeholder {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -144,8 +155,9 @@
   font-size: var(--fs-subtitle);
 }
 
-.card-row__reversed {
+.card-item__reversed {
   position: absolute;
+  z-index: 2;
   left: calc(var(--rpx) * 10);
   bottom: calc(var(--rpx) * 10);
   box-sizing: border-box;
@@ -159,15 +171,16 @@
   font-size: var(--fs-caption);
 }
 
-.card-row__body {
+.card-item__body {
+  width: 100%;
   min-width: 0;
-  flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: calc(var(--rpx) * 6);
 }
 
-.card-row__name {
+.card-item__name {
   margin: 0;
   color: var(--fg-strong);
   font-family: var(--font-serif);
@@ -175,23 +188,24 @@
   font-weight: 700;
 }
 
-.card-row__pos {
+.card-item__pos {
   margin: 0;
   color: var(--gold-soft);
   font-size: var(--fs-note);
 }
 
-.card-row__tags {
+.card-item__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--rpx) * 10);
-  margin-top: calc(var(--rpx) * 4);
+  justify-content: center;
+  gap: calc(var(--rpx) * 8);
+  margin-top: calc(var(--rpx) * 2);
 }
 
-.card-row__tag {
+.card-item__tag {
   box-sizing: border-box;
-  height: calc(var(--rpx) * 40);
-  padding: 0 calc(var(--rpx) * 14);
+  height: calc(var(--rpx) * 36);
+  padding: 0 calc(var(--rpx) * 12);
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-pill);
@@ -284,12 +298,29 @@
 }
 
 @media (max-width: 480px) {
-  .card-row {
-    flex-direction: column;
+  .card-list {
+    gap: calc(var(--rpx) * 18);
   }
 
-  .card-row__thumb {
-    width: 100%;
-    height: calc(var(--rpx) * 240);
+  .card-item {
+    gap: calc(var(--rpx) * 8);
+  }
+
+  .card-item__thumb {
+    border-radius: var(--radius-xs);
+    box-shadow: 0 calc(var(--rpx) * 8) calc(var(--rpx) * 20) rgba(8, 5, 20, 0.5);
+  }
+
+  .card-item__name {
+    font-size: var(--fs-body-lg);
+  }
+
+  .card-item__tags {
+    gap: calc(var(--rpx) * 6);
+  }
+
+  .card-item__tag {
+    height: calc(var(--rpx) * 32);
+    padding: 0 calc(var(--rpx) * 8);
   }
 }

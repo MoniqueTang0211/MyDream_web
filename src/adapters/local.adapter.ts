@@ -6,6 +6,7 @@
  * 数据统一用 JSON 序列化/反序列化，导出的接口名与签名保持不变。
  */
 import * as alarmConfig from '../config/alarm';
+import { getCurrentUserId, isGuestSession } from './session';
 import type {
   Alarm,
   Dream,
@@ -32,6 +33,18 @@ export const STORAGE_KEYS = {
 const MAX_DREAMS = 500;
 const MAX_READINGS = 100;
 const MAX_THEMES = 200;
+
+/** 读取选项：同步引擎需要看到软删除墓碑，页面默认看不到 */
+export type ReadOptions = { includeDeleted?: boolean };
+
+/**
+ * 存储键按 userId 隔离：游客沿用旧键，登录用户使用 `${userId}::${base}`。
+ * 游客不做改名迁移，避免现有数据“换前缀后消失”。
+ */
+function scopeKey(base: string): string {
+  const userId = getCurrentUserId();
+  return userId ? `${userId}::${base}` : base;
+}
 
 function safeGet<T>(key: string, fallback: T): T {
   try {
@@ -136,11 +149,14 @@ export function normalizeDream(raw: unknown): Dream {
     keywords: normalizeKeywordList(source.keywords),
     themeId: (source.themeId as string) || '',
     parentId: (source.parentId as string) || '',
+    userId: (source.userId as string) || '',
+    serverVersion: Number(source.serverVersion) || 0,
+    deletedAt: Number(source.deletedAt) || 0,
   };
 }
 
-export function readDreams(): Dream[] {
-  const raw = safeGet<unknown>(STORAGE_KEYS.dreams, []);
+function readDreamsRaw(): Dream[] {
+  const raw = safeGet<unknown>(scopeKey(STORAGE_KEYS.dreams), []);
   if (!Array.isArray(raw)) return [];
 
   return raw
@@ -149,9 +165,14 @@ export function readDreams(): Dream[] {
     .slice(0, MAX_DREAMS);
 }
 
+export function readDreams(options?: ReadOptions): Dream[] {
+  const list = readDreamsRaw();
+  return options && options.includeDeleted ? list : list.filter((item) => !item.deletedAt);
+}
+
 export function writeDreams(list: Dream[]): boolean {
   const safeList = Array.isArray(list) ? list.slice(0, MAX_DREAMS) : [];
-  return safeSet(STORAGE_KEYS.dreams, safeList);
+  return safeSet(scopeKey(STORAGE_KEYS.dreams), safeList);
 }
 
 function normalizeTheme(raw: unknown, index?: number): DreamTheme {
@@ -163,11 +184,14 @@ function normalizeTheme(raw: unknown, index?: number): DreamTheme {
     rootId: String(source.rootId || ''),
     createdAt,
     updatedAt: Number(source.updatedAt) || createdAt,
+    userId: (source.userId as string) || '',
+    serverVersion: Number(source.serverVersion) || 0,
+    deletedAt: Number(source.deletedAt) || 0,
   };
 }
 
-export function readThemes(): DreamTheme[] {
-  const raw = safeGet<unknown>(STORAGE_KEYS.themes, []);
+function readThemesRaw(): DreamTheme[] {
+  const raw = safeGet<unknown>(scopeKey(STORAGE_KEYS.themes), []);
   if (!Array.isArray(raw)) return [];
   return raw
     .map((item, index) => normalizeTheme(item, index))
@@ -175,9 +199,14 @@ export function readThemes(): DreamTheme[] {
     .slice(0, MAX_THEMES);
 }
 
+export function readThemes(options?: ReadOptions): DreamTheme[] {
+  const list = readThemesRaw();
+  return options && options.includeDeleted ? list : list.filter((item) => !item.deletedAt);
+}
+
 export function writeThemes(list: DreamTheme[]): boolean {
   const safeList = Array.isArray(list) ? list.slice(0, MAX_THEMES).map((item, index) => normalizeTheme(item, index)) : [];
-  return safeSet(STORAGE_KEYS.themes, safeList);
+  return safeSet(scopeKey(STORAGE_KEYS.themes), safeList);
 }
 
 /** 分层解读归一化：结构不完整时返回 null，由 service 侧按需重建，避免页面白屏 */
@@ -229,11 +258,14 @@ function normalizeReading(raw: unknown): TarotReading {
     readingKey: String(source.readingKey || ''),
     readingAt: Number(source.readingAt) || createdAt,
     createdAt,
+    userId: (source.userId as string) || '',
+    serverVersion: Number(source.serverVersion) || 0,
+    deletedAt: Number(source.deletedAt) || 0,
   };
 }
 
-export function readReadings(): TarotReading[] {
-  const raw = safeGet<unknown>(STORAGE_KEYS.readings, []);
+function readReadingsRaw(): TarotReading[] {
+  const raw = safeGet<unknown>(scopeKey(STORAGE_KEYS.readings), []);
   if (!Array.isArray(raw)) return [];
   return raw
     .map(normalizeReading)
@@ -241,13 +273,18 @@ export function readReadings(): TarotReading[] {
     .slice(0, MAX_READINGS);
 }
 
+export function readReadings(options?: ReadOptions): TarotReading[] {
+  const list = readReadingsRaw();
+  return options && options.includeDeleted ? list : list.filter((item) => !item.deletedAt);
+}
+
 export function writeReadings(list: TarotReading[]): boolean {
   const safeList = Array.isArray(list) ? list.slice(0, MAX_READINGS) : [];
-  return safeSet(STORAGE_KEYS.readings, safeList);
+  return safeSet(scopeKey(STORAGE_KEYS.readings), safeList);
 }
 
 export function readQuota(): QuotaRecord | null {
-  const raw = safeGet<unknown>(STORAGE_KEYS.quota, null);
+  const raw = safeGet<unknown>(scopeKey(STORAGE_KEYS.quota), null);
   if (!raw || typeof raw !== 'object') return null;
   const source = raw as Record<string, unknown>;
   return {
@@ -257,7 +294,7 @@ export function readQuota(): QuotaRecord | null {
 }
 
 export function writeQuota(quota: QuotaRecord): boolean {
-  return safeSet(STORAGE_KEYS.quota, {
+  return safeSet(scopeKey(STORAGE_KEYS.quota), {
     weekKey: quota.weekKey || '',
     used: Number(quota.used) || 0,
   });
@@ -292,6 +329,9 @@ export function normalizeAlarm(raw: unknown, index?: number): Alarm {
       typeof source.enabled === 'boolean' ? source.enabled : alarmConfig.DEFAULT_ALARM.enabled,
     createdAt,
     updatedAt: Number(source.updatedAt) || createdAt,
+    userId: (source.userId as string) || '',
+    serverVersion: Number(source.serverVersion) || 0,
+    deletedAt: Number(source.deletedAt) || 0,
   };
 }
 
@@ -302,11 +342,17 @@ function normalizeAlarmList(raw: unknown): Alarm[] {
     .map((item, index) => normalizeAlarm(item, index));
 }
 
-export function readAlarms(): Alarm[] {
-  const raw = safeGet<unknown>(STORAGE_KEYS.alarms, null);
+export function readAlarms(options?: ReadOptions): Alarm[] {
+  const raw = safeGet<unknown>(scopeKey(STORAGE_KEYS.alarms), null);
 
   // alarms 已存在（含空数组）时直接读取，保证用户清空后不会再次迁出旧数据
-  if (Array.isArray(raw)) return normalizeAlarmList(raw);
+  if (Array.isArray(raw)) {
+    const list = normalizeAlarmList(raw);
+    return options && options.includeDeleted ? list : list.filter((item) => !item.deletedAt);
+  }
+
+  // 旧版单条闹钟只属于游客，避免把上一个账号的设置带进新账号
+  if (!isGuestSession()) return [];
 
   const legacy = safeGet<unknown>(STORAGE_KEYS.alarm, null);
   if (!legacy || typeof legacy !== 'object') return [];
@@ -331,7 +377,7 @@ export function readAlarms(): Alarm[] {
 }
 
 export function writeAlarms(list: Alarm[]): boolean {
-  return safeSet(STORAGE_KEYS.alarms, normalizeAlarmList(list));
+  return safeSet(scopeKey(STORAGE_KEYS.alarms), normalizeAlarmList(list));
 }
 
 /** 兼容旧接口：返回第一条闹钟，无数据时返回默认值 */
@@ -351,7 +397,7 @@ export function writeAlarm(alarm: Partial<Alarm> | null): boolean {
 }
 
 export function readDreamDrafts(): Record<string, DreamDraft> {
-  const raw = safeGet<unknown>(STORAGE_KEYS.drafts, {});
+  const raw = safeGet<unknown>(scopeKey(STORAGE_KEYS.drafts), {});
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
 
   const result: Record<string, DreamDraft> = {};
@@ -375,19 +421,65 @@ export function readDreamDrafts(): Record<string, DreamDraft> {
 export function writeDreamDraft(key: string, draft: DreamDraft): boolean {
   const drafts = readDreamDrafts();
   drafts[key] = draft;
-  return safeSet(STORAGE_KEYS.drafts, drafts);
+  return safeSet(scopeKey(STORAGE_KEYS.drafts), drafts);
 }
 
 export function clearDreamDraft(key: string): boolean {
   const drafts = readDreamDrafts();
   delete drafts[key];
-  return safeSet(STORAGE_KEYS.drafts, drafts);
+  return safeSet(scopeKey(STORAGE_KEYS.drafts), drafts);
 }
 
-export function clearLocalData(): string[] {
-  const removed: string[] = [];
-  (Object.keys(STORAGE_KEYS) as Array<keyof typeof STORAGE_KEYS>).forEach((name) => {
-    if (safeRemove(STORAGE_KEYS[name])) removed.push(name);
+const MANAGED_BASES: string[] = (Object.keys(STORAGE_KEYS) as Array<keyof typeof STORAGE_KEYS>).map(
+  (name) => STORAGE_KEYS[name],
+);
+
+/** 识别旧键与 `${userId}::base` 形式的隔离键 */
+function managedBaseOf(key: string): string | null {
+  const separator = key.indexOf('::');
+  const base = separator >= 0 ? key.slice(separator + 2) : key;
+  return MANAGED_BASES.indexOf(base) >= 0 ? base : null;
+}
+
+/**
+ * 首次登录时把游客数据复制到账号命名空间。
+ * 目标命名空间已有数据时不覆盖；真正的双向合并留给后续同步阶段。
+ */
+export function claimGuestData(userId: string): string[] {
+  if (!userId) return [];
+  const copied: string[] = [];
+  MANAGED_BASES.forEach((base) => {
+    // 旧版单条闹钟由 readAlarms 迁移到 alarms 后再复制
+    if (base === STORAGE_KEYS.alarm) return;
+    const targetKey = `${userId}::${base}`;
+    if (window.localStorage.getItem(targetKey) !== null) return;
+    const value = safeGet<unknown>(base, null);
+    if (value === null) return;
+    if (safeSet(targetKey, value)) copied.push(base);
   });
-  return removed;
+  return copied;
+}
+
+/**
+ * 清除本机所有账号的本地数据（旧键 + 各 userId 隔离键）。
+ * 隐私页的承诺是“清除本机浏览器保存的全部数据”，所以这里不做单账号限制。
+ */
+export function clearLocalData(): string[] {
+  const keys: string[] = [];
+  try {
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (key) keys.push(key);
+    }
+  } catch (error) {
+    console.error('[storage] list keys failed', error);
+  }
+
+  const removed: string[] = [];
+  keys.forEach((key) => {
+    const base = managedBaseOf(key);
+    if (!base) return;
+    if (safeRemove(key)) removed.push(base);
+  });
+  return Array.from(new Set(removed));
 }

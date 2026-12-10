@@ -40,11 +40,18 @@ function buildDream(base: Dream): Dream {
   return dream;
 }
 
+type ThemeData = {
+  dreams: Dream[];
+  themes: DreamTheme[];
+  dreamsChanged: boolean;
+  themesChanged: boolean;
+};
+
 /**
  * 旧数据兼容：没有 themeId 的梦境各自迁移为单段主题。
- * 只在实际发生变化时写回，避免频繁读写。
+ * 只改内存、不落盘；落盘由 migrateLegacyData 或写命令负责，避免“读一次写一次”。
  */
-function ensureThemeData(): { dreams: Dream[]; themes: DreamTheme[] } {
+function loadThemeData(): ThemeData {
   const dreams = adapter.readDreams();
   const themes = adapter.readThemes();
   const themeMap = new Map(themes.map((theme) => [theme.id, theme]));
@@ -83,9 +90,32 @@ function ensureThemeData(): { dreams: Dream[]; themes: DreamTheme[] } {
     }
   });
 
+  return { dreams, themes, dreamsChanged, themesChanged };
+}
+
+/**
+ * 启动时一次性迁移：补 themeId、主题、历史解读。
+ * 幂等，可重复调用；返回是否发生写入。
+ */
+export function migrateLegacyData(): boolean {
+  const data = loadThemeData();
+  let dreamsChanged = data.dreamsChanged;
+
+  const dreams = data.dreams.map((dream) => {
+    if (dream.reading) return dream;
+    const built = insight.build(dream);
+    const migrated = Object.assign({}, dream, built, {
+      keywords: dream.keywords && dream.keywords.length ? dream.keywords : built.keywords,
+      updatedAt: Date.now(),
+    }) as Dream & { care?: boolean };
+    delete migrated.care;
+    dreamsChanged = true;
+    return migrated;
+  });
+
   if (dreamsChanged) adapter.writeDreams(dreams);
-  if (themesChanged) adapter.writeThemes(themes);
-  return { dreams, themes };
+  if (data.themesChanged) adapter.writeThemes(data.themes);
+  return dreamsChanged || data.themesChanged;
 }
 
 function collectSegments(dreams: Dream[], themeId: string): Dream[] {
@@ -97,7 +127,7 @@ function collectSegments(dreams: Dream[], themeId: string): Dream[] {
 
 export function list(options?: { keyword?: string; type?: KeywordType }): Dream[] {
   const opts = options || {};
-  let dreams = ensureThemeData().dreams;
+  let dreams = loadThemeData().dreams;
 
   if (opts.keyword || opts.type) {
     dreams = dreams.filter((dream) =>
@@ -113,7 +143,7 @@ export function list(options?: { keyword?: string; type?: KeywordType }): Dream[
 
 export function get(id?: string | null): Dream | null {
   if (!id) return null;
-  const dream = ensureThemeData().dreams.find((item) => String(item.id) === String(id));
+  const dream = loadThemeData().dreams.find((item) => String(item.id) === String(id));
   return dream ? withLabel(dream) : null;
 }
 
@@ -143,7 +173,7 @@ export function create(input?: DreamInput): Dream {
     parentId: '',
   };
   const dream = buildDream(base);
-  const { dreams } = ensureThemeData();
+  const { dreams, themes } = loadThemeData();
   adapter.writeDreams([dream].concat(dreams));
 
   const theme: DreamTheme = {
@@ -153,14 +183,14 @@ export function create(input?: DreamInput): Dream {
     createdAt: now,
     updatedAt: now,
   };
-  adapter.writeThemes([theme].concat(adapter.readThemes()));
+  adapter.writeThemes([theme].concat(themes));
   return withLabel(dream);
 }
 
 /** 在指定梦境下续写新的一段，归属同一主题 */
 export function continueDream(parentId: string, input?: DreamInput): Dream | null {
   const source = input || {};
-  const { dreams, themes } = ensureThemeData();
+  const { dreams, themes } = loadThemeData();
   const parent = dreams.find((item) => String(item.id) === String(parentId));
   if (!parent) return null;
 
@@ -222,7 +252,7 @@ export function continueDream(parentId: string, input?: DreamInput): Dream | nul
 /** 编辑一段梦：保留 id / 创建时间 / 主题归属，重新生成本地解读 */
 export function update(id: string, input?: DreamInput): Dream | null {
   const source = input || {};
-  const { dreams, themes } = ensureThemeData();
+  const { dreams, themes } = loadThemeData();
   const index = dreams.findIndex((item) => String(item.id) === String(id));
   if (index < 0) return null;
 
@@ -259,7 +289,7 @@ export function update(id: string, input?: DreamInput): Dream | null {
 export function renameTheme(themeId: string, name: string): boolean {
   const clean = cleanThemeName(name);
   if (!clean) return false;
-  const themes = adapter.readThemes();
+  const { themes } = loadThemeData();
   const index = themes.findIndex((theme) => theme.id === themeId);
   if (index < 0) return false;
   themes[index] = { ...themes[index], name: clean, updatedAt: Date.now() };
@@ -267,7 +297,7 @@ export function renameTheme(themeId: string, name: string): boolean {
 }
 
 export function listThemes(): DreamThemeSummary[] {
-  const { dreams, themes } = ensureThemeData();
+  const { dreams, themes } = loadThemeData();
   const summaries: DreamThemeSummary[] = [];
   themes.forEach((theme) => {
     const segments = collectSegments(dreams, theme.id);
@@ -284,7 +314,7 @@ export function listThemes(): DreamThemeSummary[] {
 
 export function getTheme(themeId?: string | null): DreamThemeSummary | null {
   if (!themeId) return null;
-  const { dreams, themes } = ensureThemeData();
+  const { dreams, themes } = loadThemeData();
   const theme = themes.find((item) => item.id === themeId);
   if (!theme) return null;
   const segments = collectSegments(dreams, theme.id);
@@ -299,11 +329,11 @@ export function getTheme(themeId?: string | null): DreamThemeSummary | null {
 
 export function getThemeForDream(dream?: Dream | null): DreamTheme | null {
   if (!dream || !dream.themeId) return null;
-  return adapter.readThemes().find((theme) => theme.id === dream.themeId) || null;
+  return loadThemeData().themes.find((theme) => theme.id === dream.themeId) || null;
 }
 
 export function remove(id: string): number {
-  const { dreams, themes } = ensureThemeData();
+  const { dreams, themes } = loadThemeData();
   const target = dreams.find((item) => String(item.id) === String(id));
   const remaining = dreams.filter((item) => String(item.id) !== String(id));
   adapter.writeDreams(remaining);
@@ -317,7 +347,10 @@ export function remove(id: string): number {
   return remaining.length;
 }
 
-/** 老数据补齐解读：进入结果页时按需调用一次并落库 */
+/**
+ * 老数据补齐解读：只在内存里补，不落库。
+ * 落库统一由启动时的 migrateLegacyData 完成，避免“打开一次结果页写一次”。
+ */
 export function ensureReading(id: string): Dream | null {
   const dream = get(id);
   if (!dream) return null;
@@ -326,13 +359,9 @@ export function ensureReading(id: string): Dream | null {
   const built = insight.build(dream);
   const raw = Object.assign({}, dream, built, {
     keywords: dream.keywords && dream.keywords.length ? dream.keywords : built.keywords,
-    updatedAt: Date.now(),
   }) as Dream & { care?: boolean; dateLabel?: string };
   delete raw.care;
   delete raw.dateLabel;
-
-  const listWithout = adapter.readDreams().filter((item) => String(item.id) !== String(id));
-  adapter.writeDreams([raw].concat(listWithout));
   return withLabel(raw);
 }
 

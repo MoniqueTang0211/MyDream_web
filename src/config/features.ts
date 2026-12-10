@@ -17,8 +17,8 @@ export const aiImageEnabled = false;
 export const cloudEnv = '';
 // 云存储文件 ID 前缀：从控制台任意一张图的 fileID 里截取 cloud://envId.bucketId 这一段
 export const cloudFileBase = '';
-// 牌面图开关：为 true 且上面两项都填了才会去加载图片，否则回退到字符符号
-export const tarotImageEnabled = false;
+// 牌面图开关：默认使用随包资源 public/tarot；配置 VITE_TAROT_IMAGE_BASE 可覆盖为 CDN
+export const tarotImageEnabled = true;
 
 // 塔罗逆位：牌库 22 张 meanings.reversed 已补齐，结果页有倒转样式与「逆位」角标。
 // 逆位时正文取 meanings.reversed.light，不再套用按正位撰写的视角表（见 services/tarot.service.ts）。
