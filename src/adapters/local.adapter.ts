@@ -17,6 +17,7 @@ import type {
   TarotInterpretation,
   TarotReading,
   TarotSelection,
+  UserProfile,
 } from '../services/types';
 
 export const STORAGE_KEYS = {
@@ -25,6 +26,7 @@ export const STORAGE_KEYS = {
   drafts: 'dreamDrafts',
   readings: 'tarotReadings',
   quota: 'dreamCardQuota',
+  profile: 'userProfile',
   alarms: alarmConfig.STORAGE_KEY,
   // 旧版单条闹钟，仅用于首次迁移与清除，新数据不再写入
   alarm: alarmConfig.LEGACY_STORAGE_KEY,
@@ -297,6 +299,39 @@ export function writeQuota(quota: QuotaRecord): boolean {
   return safeSet(scopeKey(STORAGE_KEYS.quota), {
     weekKey: quota.weekKey || '',
     used: Number(quota.used) || 0,
+  });
+}
+
+/** 昵称最多 12 个字符，与页面输入框限制保持一致 */
+const MAX_NAME_LENGTH = 12;
+
+function normalizeUserProfile(raw: unknown): UserProfile | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const source = raw as Record<string, unknown>;
+  const name = typeof source.name === 'string' ? source.name.trim().slice(0, MAX_NAME_LENGTH) : '';
+  const nameChanges = Array.isArray(source.nameChanges)
+    ? (source.nameChanges as unknown[])
+        .map((item) => Number(item))
+        .filter((item) => Number.isFinite(item) && item > 0)
+    : [];
+
+  if (!name) return null;
+  return {
+    name,
+    nameChanges,
+    updatedAt: Number(source.updatedAt) || 0,
+  };
+}
+
+export function readUserProfile(): UserProfile | null {
+  return normalizeUserProfile(safeGet<unknown>(scopeKey(STORAGE_KEYS.profile), null));
+}
+
+export function writeUserProfile(profile: UserProfile): boolean {
+  return safeSet(scopeKey(STORAGE_KEYS.profile), {
+    name: profile.name,
+    nameChanges: profile.nameChanges,
+    updatedAt: profile.updatedAt,
   });
 }
 

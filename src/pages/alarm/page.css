@@ -1,4 +1,258 @@
-/* 睡前闹钟页私有样式 */
-.alarm-page {
+/* 醒来计划页私有样式 */
+.alarm-page .page__body {
+  padding-top: 0;
+}
+
+.wake-hero {
+  margin: calc(var(--rpx) * 36) 0 var(--space-5);
+  padding: calc(var(--rpx) * 32) var(--card-pad-x);
+  border: calc(var(--rpx) * 2) solid var(--border-gold);
+  border-radius: var(--radius-card);
+  background: linear-gradient(160deg, rgba(199, 175, 116, 0.16), rgba(104, 91, 154, 0.18));
+}
+
+.wake-hero__kicker {
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  letter-spacing: calc(var(--rpx) * 2);
+}
+
+.wake-hero__time {
+  margin-top: calc(var(--rpx) * 14);
+  color: var(--gold-soft);
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  line-height: 1.2;
+}
+
+.wake-hero__note {
+  margin-top: calc(var(--rpx) * 16);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+}
+
+.wake-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.wake-head__title {
+  color: var(--fg-1);
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+}
+
+.wake-head__add {
+  padding: calc(var(--rpx) * 10) var(--space-3);
+  border: calc(var(--rpx) * 2) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+  line-height: 1;
+}
+
+.wake-head__add:disabled {
+  opacity: 0.4;
+}
+
+.wake-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.wake-card {
+  padding: calc(var(--rpx) * 26) var(--card-pad-x);
+  border: calc(var(--rpx) * 2) solid var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.wake-card.is-paused {
+  opacity: 0.62;
+}
+
+.wake-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wake-card__time {
+  color: var(--fg-1);
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  line-height: 1.1;
+}
+
+.wake-card__label {
+  margin-top: calc(var(--rpx) * 6);
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+}
+
+.wake-switch {
+  flex: none;
+  width: calc(var(--rpx) * 88);
+  height: calc(var(--rpx) * 50);
+  padding: calc(var(--rpx) * 4);
+  border: calc(var(--rpx) * 2) solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.wake-switch__knob {
+  display: block;
+  width: calc(var(--rpx) * 38);
+  height: calc(var(--rpx) * 38);
+  border-radius: 50%;
+  background: var(--fg-tertiary);
+  transition: transform var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.wake-switch.is-on {
+  border-color: rgba(199, 175, 116, 0.55);
+  background: rgba(199, 175, 116, 0.22);
+}
+
+.wake-switch.is-on .wake-switch__knob {
+  background: var(--gold-bright);
+  transform: translateX(calc(var(--rpx) * 38));
+}
+
+.wake-card__meta {
+  margin-top: calc(var(--rpx) * 18);
+  color: var(--fg-body);
+  font-size: var(--fs-body);
+}
+
+.wake-card__next {
+  margin-top: calc(var(--rpx) * 8);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+}
+
+.wake-card__actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: calc(var(--rpx) * 20);
+  padding-top: calc(var(--rpx) * 18);
+  border-top: calc(var(--rpx) * 2) solid var(--line-subtle);
+}
+
+.wake-link {
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+}
+
+.wake-link--danger {
+  color: rgba(217, 142, 142, 0.9);
+}
+
+.wake-empty {
+  padding: var(--space-6) var(--card-pad-x);
+  border: calc(var(--rpx) * 2) dashed var(--line);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.wake-empty__title {
+  color: var(--fg-1);
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+}
+
+.wake-empty__note {
+  margin: calc(var(--rpx) * 12) auto calc(var(--rpx) * 28);
+  max-width: 30em;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+}
+
+.wake-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wake-field {
+  display: block;
   min-width: 0;
+}
+
+.wake-field__label {
+  display: block;
+  margin-bottom: calc(var(--rpx) * 10);
+  color: var(--fg-tertiary);
+  font-size: var(--fs-caption);
+}
+
+.wake-input {
+  display: block;
+  width: 100%;
+  height: calc(var(--rpx) * 82);
+  padding: 0 var(--space-3);
+  border: calc(var(--rpx) * 2) solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--fg-1);
+  font-family: inherit;
+  font-size: max(16px, var(--fs-body));
+}
+
+.wake-input:focus {
+  border-color: var(--border-active);
+}
+
+.wake-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.wake-time-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.wake-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--rpx) * 12);
+}
+
+.wake-day {
+  min-width: calc(var(--rpx) * 84);
+  height: calc(var(--rpx) * 58);
+  padding: 0 var(--space-2);
+  border: calc(var(--rpx) * 2) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--fg-secondary);
+  font-size: var(--fs-note);
+  line-height: 1;
+}
+
+.wake-day.is-on {
+  border-color: var(--border-active);
+  background: var(--border-active-bg);
+  color: #ffffff;
+}
+
+.wake-field__note {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+}
+
+@media (min-width: 1024px) {
+  .wake-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

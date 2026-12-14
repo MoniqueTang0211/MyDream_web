@@ -9,5 +9,6 @@ export * as data from './data.service';
 export * as dream from './dream.service';
 export * as insight from './insight.service';
 export * as keyword from './keyword.service';
+export * as profile from './profile.service';
 export * as quota from './quota.service';
 export * as tarot from './tarot.service';

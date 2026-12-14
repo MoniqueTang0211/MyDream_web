@@ -292,7 +292,13 @@ export default function TarotPage() {
           : '';
 
   return (
-    <Page className="tarot-page" width="wide" title={copy.tarot.nav} showBack backTo="/">
+    <Page
+      className="tarot-page"
+      width="wide"
+      showBack
+      backTo="/"
+      showHeader={false}
+    >
       <div className="tarot-page__bg" aria-hidden="true">
         {stars.map((star) => (
           <span

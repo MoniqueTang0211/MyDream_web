@@ -5,5 +5,7 @@ export * from './copyText';
 export * from './download';
 export * from './exportIcs';
 export * from './share';
+export * from './sleepAudio';
+export * from './useSleepAudio';
 export * from './useWakeLock';
 export * from './vibrate';

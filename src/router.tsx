@@ -8,7 +8,6 @@ import HomePage from '@/pages/home';
 const TarotPage = lazy(() => import('@/pages/tarot'));
 const TarotResultPage = lazy(() => import('@/pages/tarot-result'));
 const AlarmPage = lazy(() => import('@/pages/alarm'));
-const AlarmRingPage = lazy(() => import('@/pages/alarm-ring'));
 const DreamCardPage = lazy(() => import('@/pages/dream-card'));
 const DreamRecordPage = lazy(() => import('@/pages/dream-record'));
 const DreamResultPage = lazy(() => import('@/pages/dream-result'));
@@ -32,7 +31,6 @@ export const router = createBrowserRouter([
       { path: 'tarot', element: <TarotPage /> },
       { path: 'tarot-result', element: <TarotResultPage /> },
       { path: 'alarm', element: <AlarmPage /> },
-      { path: 'alarm-ring', element: <AlarmRingPage /> },
       { path: 'dream-card', element: <DreamCardPage /> },
       { path: 'dream-record', element: <DreamRecordPage /> },
       { path: 'dream-result', element: <DreamResultPage /> },

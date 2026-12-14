@@ -250,6 +250,14 @@ export type QuotaRecord = {
   used: number;
 };
 
+/** 账号在本机保存的资料；当前只有昵称，归属按 userId 隔离 */
+export type UserProfile = {
+  name: string;
+  /** 昵称修改时间戳，用于「30 天内最多 2 次」的限制 */
+  nameChanges: number[];
+  updatedAt: number;
+};
+
 export type QuotaStatus = {
   allowed: boolean;
   used: number;

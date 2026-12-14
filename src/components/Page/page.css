@@ -11,34 +11,45 @@
   margin: 0 auto;
 }
 
-.page__nav {
+.page__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: var(--nav-h);
-}
-
-.page__back,
-.page__nav-space {
-  flex: none;
-  width: calc(var(--rpx) * 64);
+  gap: 12px;
+  padding: calc(var(--rpx) * 30) 0 var(--space-2);
 }
 
 .page__back {
-  display: flex;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-1);
   color: var(--fg-1);
-  font-size: calc(var(--rpx) * 56);
+  font-size: 22px;
   line-height: 1;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.page__back:hover {
+  background: var(--surface-2);
 }
 
 .page__title {
-  flex: 1;
-  color: var(--fg-1);
-  font-size: var(--fs-title);
+  min-width: 0;
+  font-size: clamp(22px, 2.6vw, 30px);
   font-weight: 600;
-  text-align: center;
+  letter-spacing: calc(var(--rpx) * 1);
+}
+
+/* 单栏阅读页：标题与正文同宽，保持左边缘对齐 */
+.page--reading:not(.page--split) .page__head {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
 }
 
 .page__body {
@@ -61,6 +72,11 @@
 }
 
 @media (min-width: 1024px) {
+  .page__head {
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-3);
+  }
+
   .page__body--split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--aside-w);

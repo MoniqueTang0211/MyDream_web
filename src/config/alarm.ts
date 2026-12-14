@@ -23,7 +23,7 @@ export const RINGTONES: Ringtone[] = [
   { id: 'dawn', name: '晨光', note: '由弱渐强的柔和铃声' },
 ];
 
-/** 全屏闹钟的随机问候：就寝与唤醒分开，避免早上说晚安 */
+/** 醒来计划的问候语：早上打开应用时随机取一条，替代系统响铃 */
 export const BED_GREETINGS = [
   '晚安，把今天的疲惫留在被子外面。',
   '月亮已经替你关掉了白天的灯。',

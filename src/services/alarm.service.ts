@@ -11,8 +11,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   INVALID_TIME: '时间格式应为 HH:mm',
   INVALID_DAYS: '至少选择一天',
   INVALID_RINGTONE: '铃声不可用',
-  NOT_FOUND: '没有找到这个闹钟',
-  LIMIT_REACHED: `最多保存 ${alarmConfig.MAX_ALARMS} 个闹钟`,
+  NOT_FOUND: '没有找到这条醒来计划',
+  LIMIT_REACHED: `最多保存 ${alarmConfig.MAX_ALARMS} 条醒来计划`,
   STORAGE_FAILED: '保存失败，请稍后重试',
 };
 
@@ -134,13 +134,14 @@ export function toggle(id: string, enabled: unknown): ApiResult<AlarmSummary> {
   return update(id, { enabled: !!enabled });
 }
 
-/** 首页摘要：取最近一次唤醒 */
+/** 首页摘要：取最近一次计划醒来的时刻 */
 export function summary(now?: number): ApiResult<{
   total: number;
   enabledCount: number;
   hasAlarm: boolean;
   hasEnabled: boolean;
   nextWakeAt: number;
+  nextWakeText: string;
   wakeText: string;
   daysText: string;
   label: string;
@@ -159,6 +160,7 @@ export function summary(now?: number): ApiResult<{
     hasAlarm: alarms.length > 0,
     hasEnabled: enabled.length > 0,
     nextWakeAt: next ? next.nextWakeAt : 0,
+    nextWakeText: next ? next.nextWakeText : '',
     wakeText: next ? next.wakeText : '',
     daysText: next ? next.daysText : '',
     label: next ? next.label : '',

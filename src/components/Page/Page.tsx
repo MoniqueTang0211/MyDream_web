@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import SiteHeader from '@/components/Layout/SiteHeader';
 import './page.css';
 
 type PageProps = {
@@ -9,6 +10,7 @@ type PageProps = {
   nav?: ReactNode;
   aside?: ReactNode;
   width?: 'reading' | 'wide';
+  showHeader?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -20,6 +22,7 @@ export default function Page({
   nav,
   aside,
   width = 'reading',
+  showHeader = true,
   className,
   children,
 }: PageProps) {
@@ -33,21 +36,22 @@ export default function Page({
     navigate(-1);
   };
 
-  const classes = ['page', `page--${width}`, className].filter(Boolean).join(' ');
+  const classes = ['page', `page--${width}`, aside ? 'page--split' : '', className]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className={classes}>
+      {showHeader ? <SiteHeader /> : null}
+
       <div className="page__inner">
-        <header className="page__nav">
+        <header className="page__head">
           {showBack ? (
             <button className="page__back" type="button" aria-label="返回" onClick={handleBack}>
               <span aria-hidden="true">‹</span>
             </button>
-          ) : (
-            <span className="page__nav-space" />
-          )}
-          {nav ?? <h1 className="page__title">{title}</h1>}
-          <span className="page__nav-space" />
+          ) : null}
+          {nav ?? (title ? <h1 className="page__title">{title}</h1> : null)}
         </header>
 
         <div className={aside ? 'page__body page__body--split' : 'page__body'}>

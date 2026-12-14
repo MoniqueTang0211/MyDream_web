@@ -147,6 +147,6 @@ export function summarize(alarm?: Partial<Alarm> | null, now?: number): AlarmSum
     nextWakeAt,
     nextBedText,
     nextWakeText,
-    wakeText: nextWakeText ? `${nextWakeText} 唤醒` : '已关闭',
+    wakeText: nextWakeText ? `${nextWakeText} 提醒记梦` : '已关闭',
   };
 }

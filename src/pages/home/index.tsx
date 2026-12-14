@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components';
+import SiteHeader from '@/components/Layout/SiteHeader';
+import { WAKE_GREETINGS } from '@/config/alarm';
 import { copy } from '@/config/copy';
-import { alarm as alarmService, dream as dreamService } from '@/services';
+import { alarm as alarmService, dream as dreamService, profile as profileService } from '@/services';
 import type { Dream, KeywordType } from '@/services/types';
 import './page.css';
 
@@ -26,10 +28,17 @@ type RecentDream = Dream & {
 
 type HomeData = {
   recentDreams: RecentDream[];
+  dreamCount: number;
   hasDreams: boolean;
   alarmActive: boolean;
   alarmNote: string;
+  morningGreeting: string;
+  displayName: string;
 };
+
+/** 早上打开应用时的问候窗口，仅用于记梦引导，不做定时响铃 */
+const MORNING_START = 5;
+const MORNING_END = 11;
 
 function loadHome(): HomeData {
   const dreams = dreamService.list();
@@ -37,26 +46,30 @@ function loadHome(): HomeData {
   const summary = alarm.ok ? alarm.data : null;
   const alarmActive = Boolean(summary && summary.nextWakeAt);
 
+  const plans = alarmService.list();
+  const todayIndex = (new Date().getDay() + 6) % 7;
+  const hour = new Date().getHours();
+  const todayPlan = plans.ok
+    ? plans.data.find((plan) => plan.enabled && plan.selectedDays[todayIndex])
+    : undefined;
+  const isMorning = hour >= MORNING_START && hour < MORNING_END;
+  const morningGreeting =
+    todayPlan && isMorning
+      ? WAKE_GREETINGS[new Date().getDate() % WAKE_GREETINGS.length]
+      : '';
+
   return {
     recentDreams: dreams.slice(0, 5).map((dream) => ({
       ...dream,
       themeName: dreamService.getThemeForDream(dream)?.name || '未命名主题',
     })),
+    dreamCount: dreams.length,
     hasDreams: dreams.length > 0,
     alarmActive,
-    alarmNote: alarmActive && summary ? summary.wakeText : '设一个温柔的提醒',
+    alarmNote: alarmActive && summary ? summary.wakeText : '设一个醒来计划',
+    morningGreeting,
+    displayName: profileService.getDisplayName(),
   };
-}
-
-function CloudLayer({ variant }: { variant: 'back' | 'front' }) {
-  return (
-    <span className={`profile-cloud profile-cloud--${variant}`} aria-hidden="true">
-      <span className="profile-cloud__base" />
-      {[1, 2, 3, 4].map((item) => (
-        <span key={item} className={`profile-cloud__lobe profile-cloud__lobe--${item}`} />
-      ))}
-    </span>
-  );
 }
 
 export default function HomePage() {
@@ -65,6 +78,7 @@ export default function HomePage() {
   const [home, setHome] = useState<HomeData>(loadHome);
   const [range, setRange] = useState<RangeId>('week');
   const [activeType, setActiveType] = useState<KeywordType>('scene');
+  const [morningDismissed, setMorningDismissed] = useState(false);
 
   useEffect(() => {
     setHome(loadHome());
@@ -77,7 +91,7 @@ export default function HomePage() {
     {
       id: 'alarm',
       icon: '◷',
-      name: '睡前闹钟',
+      name: '醒来计划',
       note: home.alarmNote,
       active: home.alarmActive,
       onClick: () => navigate('/alarm'),
@@ -86,7 +100,7 @@ export default function HomePage() {
       id: 'sleep',
       icon: '♪',
       name: '助眠音乐',
-      note: '雨夜与海',
+      note: '10 种合成音色',
       active: false,
       onClick: () => navigate('/sleep'),
     },
@@ -100,51 +114,65 @@ export default function HomePage() {
     },
   ];
 
+  const quickEntries = [
+    {
+      id: 'archive',
+      icon: '▤',
+      name: '梦境档案',
+      note: home.dreamCount ? `${home.dreamCount} 条梦境记录` : '还没有梦境记录',
+      to: '/archive',
+    },
+    {
+      id: 'tarot',
+      icon: '✦',
+      name: copy.home.tarotTitle,
+      note: copy.home.tarotNote,
+      to: '/tarot',
+    },
+    {
+      id: 'alarm',
+      icon: '◷',
+      name: '醒来计划',
+      note: home.alarmNote,
+      to: '/alarm',
+    },
+    {
+      id: 'square',
+      icon: '✧',
+      name: copy.home.squareTitle,
+      note: copy.home.squareNote,
+      to: '/square',
+    },
+  ];
+
   return (
     <div className="home-page">
       <div className="home-stars" aria-hidden="true" />
 
-      <div className="home-topbar-wrap">
-        <header className="home-topbar">
-          <div className="home-brand">
-            <span className="home-eyebrow">{copy.brand.journal}</span>
-            <span className="home-brand-name">{copy.brand.archive}</span>
-          </div>
-
-          <nav className="home-nav" aria-label="主导航">
-            <button type="button" className="home-nav__item is-active" aria-current="page">
-              首页
-            </button>
-            <button type="button" className="home-nav__item" onClick={() => navigate('/archive')}>
-              梦境档案
-            </button>
-            <button type="button" className="home-nav__item" onClick={() => navigate('/square')}>
-              梦境广场
-            </button>
-            <button type="button" className="home-nav__item" onClick={() => navigate('/tarot')}>
-              {copy.home.tabTarot}
-            </button>
-          </nav>
-
-          <div className="home-actions">
-            <Button size="sm" className="home-record-cta" onClick={() => navigate('/dream-record')}>
-              记录梦境
-            </Button>
-            <button
-              type="button"
-              className="home-profile"
-              onClick={() => navigate('/profile')}
-              aria-label="我的"
-            >
-              <CloudLayer variant="back" />
-              <CloudLayer variant="front" />
-              <span className="profile-label">我</span>
-            </button>
-          </div>
-        </header>
-      </div>
+      <SiteHeader />
 
       <div className="home-inner">
+        {home.morningGreeting && !morningDismissed ? (
+          <section className="morning-prompt">
+            <div className="morning-prompt__copy">
+              <p className="morning-prompt__title">早安</p>
+              <p className="morning-prompt__note">{home.morningGreeting}</p>
+            </div>
+            <div className="morning-prompt__actions">
+              <Button size="sm" onClick={() => navigate('/dream-record')}>
+                记下昨晚的梦
+              </Button>
+              <button
+                type="button"
+                className="morning-prompt__close"
+                onClick={() => setMorningDismissed(true)}
+              >
+                稍后
+              </button>
+            </div>
+          </section>
+        ) : null}
+
         <div className="home-layout">
           <aside className="home-rail" aria-label="工具">
             <button type="button" className="tarot-banner" onClick={() => navigate('/tarot')}>
@@ -194,7 +222,7 @@ export default function HomePage() {
                 <p className="home-hero__kicker">{copy.home.kicker}</p>
                 <h1 className="home-hero__title">
                   <span>{copy.home.greetHello}</span>
-                  <span className="home-hero__name">{copy.home.greetName}</span>
+                  <span className="home-hero__name">{home.displayName}</span>
                 </h1>
               </div>
 
@@ -214,6 +242,34 @@ export default function HomePage() {
                   {copy.home.recordCta}
                 </Button>
               </section>
+            </section>
+
+            <section className="home-quick" aria-label="常用功能">
+              <div className="section-heading">
+                <h2>常用功能</h2>
+                <span className="section-hint">从这里开始</span>
+              </div>
+              <div className="home-quick__grid">
+                {quickEntries.map((item) => (
+                  <button
+                    type="button"
+                    className="quick-tile"
+                    key={item.id}
+                    onClick={() => navigate(item.to)}
+                  >
+                    <span className="quick-tile__icon" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                    <span className="quick-tile__copy">
+                      <span className="quick-tile__name">{item.name}</span>
+                      <span className="quick-tile__note">{item.note}</span>
+                    </span>
+                    <span className="quick-tile__arrow" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                ))}
+              </div>
             </section>
 
             <section className="recent-section">
@@ -322,31 +378,6 @@ export default function HomePage() {
           </main>
         </div>
       </div>
-
-      <nav className="home-tabbar" aria-label="底部导航">
-        <button type="button" className="home-tab is-active" aria-current="page">
-          <span className="home-tab__icon" aria-hidden="true">
-            ⌂
-          </span>
-          <span>首页</span>
-        </button>
-        <button type="button" className="home-tab" onClick={() => navigate('/archive')}>
-          <span className="home-tab__icon" aria-hidden="true">
-            ▣
-          </span>
-          <span>梦境</span>
-        </button>
-        <button type="button" className="home-tab" onClick={() => navigate('/tarot')}>
-          <span className="home-tab__icon" aria-hidden="true">
-            ✦
-          </span>
-          <span>{copy.home.tabTarot}</span>
-        </button>
-        <button type="button" className="home-tab" onClick={() => navigate('/profile')}>
-          <span className="person-icon" aria-hidden="true" />
-          <span>我的</span>
-        </button>
-      </nav>
     </div>
   );
 }
