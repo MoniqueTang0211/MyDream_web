@@ -58,3 +58,19 @@ export function weekKey(value?: DateInput): string {
   const week = Math.ceil((((utc.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
   return `${utc.getUTCFullYear()}-W${pad2(week)}`;
 }
+
+/** 当天 00:00 */
+export function startOfDay(value?: DateInput): number {
+  const date = toDate(value);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+/** 明天 00:00 */
+export function nextDayStart(value?: DateInput): number {
+  return startOfDay(value) + 24 * 60 * 60 * 1000;
+}
+
+/** 当天键，如 2026-12-21，用于本地配额 */
+export function dayKey(value?: DateInput): string {
+  return formatISO(value);
+}

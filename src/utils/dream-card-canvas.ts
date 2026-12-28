@@ -156,6 +156,13 @@ function drawMotif(
   ctx.restore();
 }
 
+/** 素材地址：支持绝对 URL 与随包相对路径 */
+function assetSrc(name: string): string {
+  return /^(https?:)?\/\//.test(name) || name.startsWith('/')
+    ? name
+    : `/assets/dream-card/${name}.png`;
+}
+
 /**
  * 预加载模板登记的插画图层。
  * 无素材时返回空对象，页面无需等待；单张图片失败只跳过该层，不阻断生成。
@@ -174,7 +181,7 @@ export function loadAssets(
           const image = new Image();
           image.onload = () => resolve({ name, image });
           image.onerror = () => resolve(null);
-          image.src = `/assets/dream-card/${name}.png`;
+          image.src = assetSrc(name);
         }),
     ),
   ).then((results) => {
@@ -186,10 +193,23 @@ export function loadAssets(
   });
 }
 
+/** 预加载 AI 背景图；无背景或失败时返回 null，绘制时静默跳过 */
+export function loadBackground(spec: CardSpec): Promise<HTMLImageElement | null> {
+  const src = spec && spec.background;
+  if (!src) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = src;
+  });
+}
+
 export function draw(
   ctx: CanvasRenderingContext2D,
   spec: CardSpec,
   images?: Record<string, HTMLImageElement> | null,
+  backgroundImage?: HTMLImageElement | null,
 ): void {
   const palette = spec.template.palette;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -255,6 +275,11 @@ export function draw(
     });
   }
 
+  // AI 背景图：叠加在插画层之上、文字之下
+  if (backgroundImage) {
+    ctx.drawImage(backgroundImage, 0, 0, WIDTH, HEIGHT);
+  }
+
   // 顶部标签与日期
   ctx.fillStyle = palette.sub;
   ctx.font = '400 26px sans-serif';
@@ -318,7 +343,7 @@ export function draw(
   ctx.globalAlpha = 0.72;
   ctx.font = '400 24px sans-serif';
   ctx.fillStyle = palette.sub;
-  ctx.fillText('模板合成 · AI 未启用', 90, 1332);
+  ctx.fillText(spec.background ? 'AI 生成 · 模板合成' : '模板合成', 90, 1332);
   ctx.textAlign = 'right';
   ctx.fillText('Dream Archive', WIDTH - 90, 1332);
   ctx.textAlign = 'left';

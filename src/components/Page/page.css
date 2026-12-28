@@ -84,6 +84,12 @@
     align-items: start;
   }
 
+  /* 让侧栏撑满整行，内部的 sticky 面板才有可吸附的空间 */
+  .page__body--split > .page__aside {
+    align-self: stretch;
+    min-height: 0;
+  }
+
   .page__body--split .page__main {
     max-width: none;
     margin: 0;

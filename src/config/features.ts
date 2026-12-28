@@ -24,11 +24,12 @@ export const tarotImageEnabled = true;
 // 逆位时正文取 meanings.reversed.light，不再套用按正位撰写的视角表（见 services/tarot.service.ts）。
 export const tarotReversed = true;
 
-// 广场：只读示例，不开放真实发布/点赞/评论写入
-export const squareMode = 'readonly';
+// 广场模式：'readonly' 只展示示例；'live' 开放真实发布（发布前必须通过审核）
+export type SquareMode = 'readonly' | 'live';
+export const squareMode: SquareMode = 'live';
 
 // 助眠音乐：个人主体阶段仅前台播放
 export const backgroundAudio = false;
 
-// 梦境卡：每周可生成次数（本地原型级限制）
-export const dreamCardWeeklyQuota = 1;
+// 梦境卡：每天可生成次数（本地原型级限制）
+export const dreamCardDailyQuota = 3;

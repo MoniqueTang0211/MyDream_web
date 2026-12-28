@@ -19,7 +19,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: '没有做什么',
-    text: '当前版本没有网络请求，不上传梦境，不读取通讯录，不做用户画像，也不会把内容用于训练。',
+    text: '游客模式下没有网络请求，不上传梦境；登录后会自动同步到你自己的云端账号。不读取通讯录，不做用户画像，也不会把内容用于训练。',
   },
   {
     title: '关于梦境卡',
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
       <Page className="privacy-page" title={copy.privacy.title} showBack backTo="/" width="wide">
         <header className="privacy-head">
           <h2 className="privacy-title">你的梦，先属于你</h2>
-          <p className="privacy-note">当前版本没有云端账号，所有内容只保存在这台设备的浏览器里。</p>
+          <p className="privacy-note">游客模式下所有内容只保存在这台设备的浏览器里；登录后会自动同步到你的云端账号。</p>
         </header>
 
         <div className="privacy-grid">

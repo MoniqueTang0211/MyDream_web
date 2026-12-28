@@ -5,6 +5,7 @@
 import * as adapter from '../adapters/local.adapter';
 import * as alarmConfig from '../config/alarm';
 import * as alarmUtil from '../utils/alarm';
+import * as sync from './sync.service';
 import type { Alarm, AlarmInput, AlarmSummary, ApiError, ApiResult } from './types';
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -105,6 +106,7 @@ export function create(input?: AlarmInput): ApiResult<AlarmSummary> {
   });
 
   if (!adapter.writeAlarms([alarm].concat(alarms))) return fail('STORAGE_FAILED');
+  sync.pushRecords('alarms', [alarm]);
   return ok(withSummary(alarm));
 }
 
@@ -119,6 +121,7 @@ export function update(id: string, input?: AlarmInput): ApiResult<AlarmSummary> 
   const next = alarms.slice();
   next[index] = Object.assign({}, built.value, { id: alarms[index].id });
   if (!adapter.writeAlarms(next)) return fail('STORAGE_FAILED');
+  sync.pushRecords('alarms', [next[index]]);
   return ok(withSummary(next[index]));
 }
 
@@ -127,6 +130,7 @@ export function remove(id: string): ApiResult<{ count: number }> {
   const next = alarms.filter((item) => item.id !== String(id));
   if (next.length === alarms.length) return fail('NOT_FOUND');
   if (!adapter.writeAlarms(next)) return fail('STORAGE_FAILED');
+  sync.deleteRecords('alarms', [String(id)]);
   return ok({ count: next.length });
 }
 

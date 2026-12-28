@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Modal, useToast } from '@/components';
+import { Button, Modal, TourModal, useToast } from '@/components';
 import Page from '@/components/Page/Page';
 import {
   completePasswordSetup,
@@ -56,6 +56,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const { show } = useToast();
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [authState, setAuthState] = useState<AuthState>(() => getAuthState());
   const [loginOpen, setLoginOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'code' | 'password'>('code');
@@ -418,7 +419,7 @@ export default function ProfilePage() {
           <section className="account-card backup-card">
             <div className="account-copy">
               <p className="account-title">云端备份</p>
-              <p className="account-note">手动上传或恢复，暂不自动同步</p>
+              <p className="account-note">登录后自动同步，也可手动上传或恢复</p>
             </div>
             <div className="backup-actions">
               <Button variant="secondary" size="sm" onClick={openBackup}>
@@ -444,6 +445,12 @@ export default function ProfilePage() {
               ›
             </span>
           </button>
+          <button type="button" className="menu-row" onClick={() => setTourOpen(true)}>
+            <span>使用指南</span>
+            <span className="menu-arrow" aria-hidden="true">
+              ›
+            </span>
+          </button>
           <button type="button" className="menu-row" onClick={() => navigate('/privacy')}>
             <span>隐私与数据</span>
             <span className="menu-arrow" aria-hidden="true">
@@ -460,10 +467,12 @@ export default function ProfilePage() {
 
         <p className="profile-foot">
           {isLoggedIn
-            ? '当前数据已归入账号；多端同步将在后续版本开放。'
-            : '游客数据只保存在本机。登录后可把本机梦境归入账号，为后续同步做准备。'}
+            ? '当前数据已归入账号，并自动同步到云端。'
+            : '游客数据只保存在本机。登录后可把本机梦境归入账号并自动同步到云端。'}
         </p>
       </Page>
+
+      <TourModal open={tourOpen} mode="replay" onClose={() => setTourOpen(false)} />
 
       <Modal
         open={aboutOpen}
@@ -473,10 +482,10 @@ export default function ProfilePage() {
         closeOnMask={false}
       >
         <p>版本 0.1 · 本地优先原型</p>
-        <p>梦境默认保存在本机；登录后会把本机数据归入账号。云同步尚未开放，未接入 AI。</p>
+        <p>梦境默认保存在本机；登录后会把本机数据归入账号并自动同步到云端。未接入 AI。</p>
       </Modal>
 
-      <Modal open={loginOpen} title="登录" cancelText="关闭" onCancel={closeLogin}>
+      <Modal open={loginOpen} title="登录" brand cancelText="关闭" onCancel={closeLogin}>
         <div className="auth-tabs" role="tablist" aria-label="登录方式">
           <button
             type="button"
@@ -583,7 +592,7 @@ export default function ProfilePage() {
         </div>
       </Modal>
 
-      <Modal open={registerOpen} title="注册账号" cancelText="关闭" onCancel={closeRegister}>
+      <Modal open={registerOpen} title="注册账号" brand cancelText="关闭" onCancel={closeRegister}>
         <div className="auth-form">
           <label className="auth-field">
             <span>你的名字</span>

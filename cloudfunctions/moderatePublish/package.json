@@ -1,0 +1,9 @@
+{
+  "name": "moderate-publish",
+  "version": "1.0.0",
+  "description": "梦境广场发布前审核：违禁词与联系方式筛查，通过后写入 posts 公开集合",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.0.0"
+  }
+}

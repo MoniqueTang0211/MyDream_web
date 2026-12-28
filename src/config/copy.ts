@@ -47,6 +47,7 @@ const shared = {
   square: {
     title: '梦境广场',
     intro: '以下为示例内容，暂不开放发布、点赞与评论。',
+    liveIntro: '这里展示大家公开分享的梦，内容均经过发布前审核。',
     badge: '示例',
   },
   privacy: {

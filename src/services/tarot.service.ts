@@ -11,6 +11,7 @@ import angles from '../knowledge/tarot-angles';
 import cards from '../knowledge/tarot-cards';
 import * as topicLib from '../knowledge/tarot-topics';
 import * as tarotImages from '../knowledge/tarot-images';
+import * as sync from './sync.service';
 import type {
   Spread,
   TarotCard,
@@ -255,6 +256,7 @@ export function save(input?: SaveTarotInput): TarotReading {
   };
 
   adapter.writeReadings([reading].concat(adapter.readReadings()));
+  sync.pushRecords('readings', [reading]);
   return reading;
 }
 

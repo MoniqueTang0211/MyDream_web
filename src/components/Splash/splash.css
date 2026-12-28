@@ -1,0 +1,94 @@
+/* 启动 / 首次进入品牌页：全屏夜色背景，居中圆形徽章 */
+.splash {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 100dvh;
+  padding: var(--space-6) var(--page-pad-x);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(147, 133, 192, 0.24), transparent 42%),
+    var(--grad-page);
+  text-align: center;
+  animation: splash-in var(--dur-slow) ease-out;
+}
+
+.splash__halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(64vw, 360px);
+  height: min(64vw, 360px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 174, 209, 0.26), transparent 68%);
+  transform: translate(-50%, -64%);
+  pointer-events: none;
+  animation: splash-breathe 2.8s ease-in-out infinite;
+}
+
+.splash__mark {
+  position: relative;
+  display: block;
+  width: 148px;
+  height: 148px;
+  filter: drop-shadow(0 10px 28px rgba(6, 4, 22, 0.45));
+}
+
+.splash__title {
+  position: relative;
+  margin-top: var(--space-3);
+  color: var(--fg-strong);
+  font-size: var(--fs-title-lg);
+  font-weight: 600;
+  letter-spacing: calc(var(--rpx) * 6);
+}
+
+.splash__note {
+  position: relative;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  letter-spacing: calc(var(--rpx) * 2);
+}
+
+@keyframes splash-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate(-50%, -64%) scale(0.94);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -64%) scale(1.04);
+  }
+}
+
+@media (min-width: 768px) {
+  .splash__mark {
+    width: 184px;
+    height: 184px;
+  }
+
+  .splash__title {
+    font-size: clamp(24px, 2.4vw, 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .splash__halo {
+    animation: none;
+  }
+}

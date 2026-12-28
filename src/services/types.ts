@@ -246,7 +246,7 @@ export type AlarmInput = Partial<Omit<Alarm, 'createdAt' | 'updatedAt'>> & {
 };
 
 export type QuotaRecord = {
-  weekKey: string;
+  key: string;
   used: number;
 };
 
@@ -272,6 +272,52 @@ export type ApiError = {
 };
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
+
+/** 发布前审核结果；hits 仅用于调试与测试，不直接展示给用户 */
+export type ModerationResult = {
+  ok: boolean;
+  reason?: string;
+  hits?: string[];
+};
+
+/** 广场公开帖子：写入公开投影集合 posts，只包含审核通过的字段 */
+export type SquarePost = {
+  id: string;
+  dreamId: string;
+  userId: string;
+  nickname: string;
+  title: string;
+  content: string;
+  mood: string;
+  likeCount?: number;
+  commentCount?: number;
+  likedByMe?: boolean;
+  createdAt: number;
+};
+
+export type SquareComment = {
+  id: string;
+  postId: string;
+  userId: string;
+  nickname: string;
+  content: string;
+  createdAt: number;
+};
+
+export type SquareNotification = {
+  id: string;
+  /** 接收通知的用户 ID */
+  userId: string;
+  type: 'like' | 'comment';
+  postId: string;
+  postTitle: string;
+  actorId: string;
+  actorNickname: string;
+  /** 评论通知的评论摘要 */
+  content: string;
+  createdAt: number;
+  read: boolean;
+};
 
 export type KeywordCount = {
   word: string;
@@ -314,4 +360,6 @@ export type CardSpec = {
   keywords: string[];
   template: DreamCardTemplate;
   seed: number;
+  /** AI 背景图地址；为空表示纯模板合成 */
+  background?: string;
 };

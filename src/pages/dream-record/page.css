@@ -110,3 +110,16 @@
 .record-submit {
   margin-top: calc(var(--rpx) * 52);
 }
+
+.record-delete {
+  display: block;
+  margin: calc(var(--rpx) * 28) auto 0;
+  padding: calc(var(--rpx) * 12) var(--space-3);
+  color: rgba(217, 142, 142, 0.9);
+  font-size: var(--fs-note);
+  line-height: 1.4;
+}
+
+.record-delete:hover {
+  opacity: 0.8;
+}

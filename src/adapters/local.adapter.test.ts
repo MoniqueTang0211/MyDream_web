@@ -143,6 +143,20 @@ describe('local.adapter P0 存储隔离', () => {
     expect(window.localStorage.length).toBe(0);
   });
 
+  it('导览标记全局一份，不随账号隔离也不随清除数据删除', () => {
+    expect(adapter.readTourSeen()).toBe(false);
+
+    adapter.writeTourSeen();
+    expect(adapter.readTourSeen()).toBe(true);
+
+    setCurrentUserId('user_a');
+    expect(adapter.readTourSeen()).toBe(true);
+
+    adapter.writeDreams([makeDream({ id: 'a' })]);
+    adapter.clearLocalData();
+    expect(adapter.readTourSeen()).toBe(true);
+  });
+
   it('旧版单条闹钟只迁移给游客', () => {
     window.localStorage.setItem('alarm', JSON.stringify({ bedTime: '23:00', wakeTime: '07:00' }));
     expect(adapter.readAlarms()).toHaveLength(1);

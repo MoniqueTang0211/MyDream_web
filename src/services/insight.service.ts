@@ -5,7 +5,8 @@
 import * as compliance from '../config/compliance';
 import * as dict from '../knowledge/keyword-dict';
 import * as keywordUtil from '../utils/keyword';
-import type { Dream, DreamInsight, DreamSymbol } from './types';
+import * as ai from './ai.service';
+import type { Dream, DreamInsight, DreamSymbol, Keyword } from './types';
 
 const SYMBOL_MAP: Record<string, DreamSymbol> = {};
 dict.symbols.forEach((item) => {
@@ -52,7 +53,7 @@ export function build(input?: Partial<Dream> | null): DreamInsight {
     };
   }
 
-  const entries = keywords.slice(0, 4).map((item) => ({
+  const entries = keywords.slice(0, 8).map((item) => ({
     word: item.word,
     type: item.type,
     theme: keywordUtil.getTheme(item.word),
@@ -86,10 +87,38 @@ export function build(input?: Partial<Dream> | null): DreamInsight {
   return {
     summary: truncate(content, 60),
     themes: themes.slice(0, 3),
-    symbols: entries.slice(0, 5).map((item) => item.word),
+    symbols: entries.slice(0, 8).map((item) => item.word),
     reading,
     readingSource: 'local',
     keywords,
     care: false,
   };
+}
+
+/** 合并去重：本地词典结果优先，LLM 结果补齐空缺 */
+function mergeSymbols(base: Keyword[], extra: Keyword[]): Keyword[] {
+  const seen: Record<string, boolean> = {};
+  const merged: Keyword[] = [];
+  base.concat(extra).forEach((item) => {
+    if (!item || !item.word || seen[item.word]) return;
+    seen[item.word] = true;
+    merged.push({ word: item.word, type: item.type });
+  });
+  return merged;
+}
+
+/**
+ * 象征抽取：本地词典优先，命中不足（<3）时用 LLM 兜底。
+ * LLM 未启用或失败时静默降级，仅返回词典结果。
+ */
+export async function extractSymbols(text: string): Promise<Keyword[]> {
+  const local = keywordUtil.extract(text);
+  if (local.length >= 3) return local;
+
+  try {
+    const enriched = await ai.interpretDreamSymbols(text);
+    return mergeSymbols(local, enriched);
+  } catch {
+    return local;
+  }
 }

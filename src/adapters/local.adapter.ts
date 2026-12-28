@@ -145,7 +145,7 @@ export function normalizeDream(raw: unknown): Dream {
     createdAt,
     updatedAt: (source.updatedAt as number) || createdAt,
     themes: Array.isArray(source.themes) ? (source.themes as string[]).slice(0, 3) : [],
-    symbols: Array.isArray(source.symbols) ? (source.symbols as string[]).slice(0, 5) : [],
+    symbols: Array.isArray(source.symbols) ? (source.symbols as string[]).slice(0, 8) : [],
     reading: (source.reading as string) || '',
     readingSource: (source.readingSource as string) || '',
     keywords: normalizeKeywordList(source.keywords),
@@ -289,15 +289,18 @@ export function readQuota(): QuotaRecord | null {
   const raw = safeGet<unknown>(scopeKey(STORAGE_KEYS.quota), null);
   if (!raw || typeof raw !== 'object') return null;
   const source = raw as Record<string, unknown>;
+  // 旧数据用 weekKey 字段，这里只认 key，旧记录自动失效并回到满额
+  const key = (source.key as string) || '';
+  if (!key) return null;
   return {
-    weekKey: (source.weekKey as string) || '',
+    key,
     used: Number(source.used) || 0,
   };
 }
 
 export function writeQuota(quota: QuotaRecord): boolean {
   return safeSet(scopeKey(STORAGE_KEYS.quota), {
-    weekKey: quota.weekKey || '',
+    key: quota.key || '',
     used: Number(quota.used) || 0,
   });
 }
@@ -333,6 +336,28 @@ export function writeUserProfile(profile: UserProfile): boolean {
     nameChanges: profile.nameChanges,
     updatedAt: profile.updatedAt,
   });
+}
+
+/** 首次启动页标记：全局一份、不随账号隔离，也不在清除数据范围内 */
+const SPLASH_SEEN_KEY = 'dreamSplashSeen';
+
+export function readSplashSeen(): boolean {
+  return safeGet<boolean>(SPLASH_SEEN_KEY, false) === true;
+}
+
+export function writeSplashSeen(): boolean {
+  return safeSet(SPLASH_SEEN_KEY, true);
+}
+
+/** 首次进入导览标记：全局一份、不随账号隔离，也不在清除数据范围内 */
+const TOUR_SEEN_KEY = 'dreamTourSeen';
+
+export function readTourSeen(): boolean {
+  return safeGet<boolean>(TOUR_SEEN_KEY, false) === true;
+}
+
+export function writeTourSeen(): boolean {
+  return safeSet(TOUR_SEEN_KEY, true);
 }
 
 /** 时间归一化为 HH:mm，非法值回退 */

@@ -10,3 +10,8 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 *.log
+cloudfunctions/**/node_modules
+
+# 构建产物压缩包，不入库
+cloudfunctions/**/*.zip
+.trae-html-share-packages/*.zip

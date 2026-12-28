@@ -1,6 +1,9 @@
 # 塔罗牌面图片来源与许可
 
-本目录下的 22 张大阿卡纳 WebP 图片均来自 Wikimedia Commons 的公有领域扫描件。
+本目录下的 22 张大阿卡纳 WebP 图片中，16 张来自 Wikimedia Commons 的公有领域扫描件；
+`lovers.webp`、`devil.webp`、`star.webp`、`sun.webp`、`judgement.webp`、`world.webp`
+6 张为本站原创生成的替代插画（无人物、无敏感意象，2026-12-22 制作，构图比例 3:5、600×1000、WebP 质量 82），
+用于替换原扫描件中未通过部署内容审核的牌面。
 
 - 来源分类：[Category:Rider-Waite-Smith tarot deck (TaionWC)](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC))
 - 原作：Pamela Colman Smith（插画，1878–1951）；版权持有人 A. E. Waite（1942 年去世）
@@ -18,7 +21,7 @@
 | `empress.webp` | 03 Empress | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_03_Empress.jpg) | Pamela Colman Smith | Public domain | 1123×1920 |
 | `emperor.webp` | 04 Emperor | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_04_Emperor.jpg) | Pamela Colman Smith | Public domain | 1117×1919 |
 | `hierophant.webp` | 05 Hierophant | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_05_Hierophant.jpg) | Pamela Colman Smith | Public domain | 1114×1919 |
-| `lovers.webp` | 06 Lovers | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_06_Lovers.jpg) | Pamela Colman Smith | Public domain | 1122×1920 |
+| `lovers.webp` | 06 Lovers（替代插画） | 本站原创生成 | — | 本站自制素材 | 1500×2500 |
 | `chariot.webp` | 07 Chariot | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_07_Chariot.jpg) | Pamela Colman Smith | Public domain | 1111×1919 |
 | `strength.webp` | 08 Strength | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_08_Strength.jpg) | Pamela Colman Smith | Public domain | 1114×1919 |
 | `hermit.webp` | 09 Hermit | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_09_Hermit.jpg) | Pamela Colman Smith | Public domain | 1123×1920 |
@@ -27,13 +30,13 @@
 | `hanged-man.webp` | 12 Hanged Man | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_12_Hanged_Man.jpg) | Pamela Colman Smith | Public domain | 1092×1920 |
 | `death.webp` | 13 Death | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_13_Death.jpg) | Pamela Colman Smith | Public domain | 1111×1919 |
 | `temperance.webp` | 14 Temperance | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_14_Temperance.jpg) | Pamela Colman Smith | Public domain | 1106×1920 |
-| `devil.webp` | 15 Devil | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_15_Devil.jpg) | Pamela Colman Smith | Public domain | 1090×1920 |
+| `devil.webp` | 15 Devil（替代插画） | 本站原创生成 | — | 本站自制素材 | 1500×2500 |
 | `tower.webp` | 16 Tower | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_16_Tower.jpg) | Pamela Colman Smith | Public domain | 1109×1920 |
-| `star.webp` | 17 Star | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_17_Star.jpg) | Pamela Colman Smith | Public domain | 1114×1919 |
+| `star.webp` | 17 Star（替代插画） | 本站原创生成 | — | 本站自制素材 | 1500×2500 |
 | `moon.webp` | 18 Moon | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_18_Moon.jpg) | Pamela Colman Smith | Public domain | 1111×1919 |
-| `sun.webp` | 19 Sun | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_19_Sun.jpg) | Pamela Colman Smith | Public domain | 1114×1919 |
-| `judgement.webp` | 20 Judgement | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_20_Judgement.jpg) | Pamela Colman Smith | Public domain | 1115×1920 |
-| `world.webp` | 21 World | [Commons](https://commons.wikimedia.org/wiki/File:RWS_Tarot_21_World.jpg) | Pamela Colman Smith | Public domain | 1112×1920 |
+| `sun.webp` | 19 Sun（替代插画） | 本站原创生成 | — | 本站自制素材 | 1500×2500 |
+| `judgement.webp` | 20 Judgement（替代插画） | 本站原创生成 | — | 本站自制素材 | 1500×2500 |
+| `world.webp` | 21 World（替代插画） | 本站原创生成 | — | 本站自制素材 | 1500×2500 |
 
 ## 备注
 

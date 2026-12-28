@@ -129,9 +129,11 @@
 
   /* ---------- Web 基线（非小程序原生 token） ---------- */
   --page-pad-x: calc(var(--rpx) * 32);
-  --shell-max: 1200px;
+  --shell-max: 1440px;
   --content-max: 760px;
   --aside-w: 320px;
+  /* 桌面端吸顶导航高度，供吸顶侧栏避让 */
+  --site-header-h: 88px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --z-modal: 100;
   --z-toast: 110;
@@ -139,12 +141,18 @@
 
 @media (min-width: 768px) {
   :root {
-    --page-pad-x: 32px;
+    --page-pad-x: 24px;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --page-pad-x: 48px;
+    --page-pad-x: 32px;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --page-pad-x: 40px;
   }
 }

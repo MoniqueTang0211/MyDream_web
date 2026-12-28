@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '@/components';
+import { Button, TourModal } from '@/components';
 import SiteHeader from '@/components/Layout/SiteHeader';
 import { WAKE_GREETINGS } from '@/config/alarm';
 import { copy } from '@/config/copy';
-import { alarm as alarmService, dream as dreamService, profile as profileService } from '@/services';
+import {
+  alarm as alarmService,
+  dream as dreamService,
+  profile as profileService,
+  square as squareService,
+  tour as tourService,
+} from '@/services';
+import { getAuthState, subscribeAuth, type AuthState } from '@/services/auth.service';
 import type { Dream, KeywordType } from '@/services/types';
 import './page.css';
 
@@ -79,13 +86,40 @@ export default function HomePage() {
   const [range, setRange] = useState<RangeId>('week');
   const [activeType, setActiveType] = useState<KeywordType>('scene');
   const [morningDismissed, setMorningDismissed] = useState(false);
+  const [tourOpen, setTourOpen] = useState(() => !tourService.hasSeenTour());
+  const [authState, setAuthState] = useState<AuthState>(() => getAuthState());
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const closeTour = () => {
+    tourService.markTourSeen();
+    setTourOpen(false);
+  };
 
   useEffect(() => {
     setHome(loadHome());
   }, [location.key]);
 
+  useEffect(() => subscribeAuth(setAuthState), []);
+
+  // 登录后拉取广场消息未读数，用于左侧「梦境广场」卡片亮点提醒
+  useEffect(() => {
+    if (!authState.user) {
+      setUnreadCount(0);
+      return;
+    }
+    let cancelled = false;
+    squareService.getNotifications().then((result) => {
+      if (cancelled) return;
+      setUnreadCount(result.ok ? result.data.unreadCount : 0);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [authState, location.key]);
+
   const keywordStats = dreamService.statsByType(range, 5);
   const keywordList = keywordStats[activeType] || [];
+  const maxKeywordCount = keywordList.reduce((max, item) => Math.max(max, item.count), 0) || 1;
 
   const tools = [
     {
@@ -108,8 +142,8 @@ export default function HomePage() {
       id: 'square',
       icon: '✧',
       name: copy.home.squareTitle,
-      note: '示例梦境',
-      active: false,
+      note: unreadCount > 0 ? `${unreadCount} 条新消息` : '去看看别人分享的梦境吧！',
+      active: unreadCount > 0,
       onClick: () => navigate('/square'),
     },
   ];
@@ -217,15 +251,15 @@ export default function HomePage() {
           </aside>
 
           <main className="home-main">
-            <section className="home-hero-row">
-              <div className="home-hero">
-                <p className="home-hero__kicker">{copy.home.kicker}</p>
-                <h1 className="home-hero__title">
-                  <span>{copy.home.greetHello}</span>
-                  <span className="home-hero__name">{home.displayName}</span>
-                </h1>
-              </div>
+            <section className="home-greeting">
+              <p className="home-greeting__kicker">{copy.home.kicker}</p>
+              <h1 className="home-greeting__title">
+                {copy.home.greetHello}
+                <span className="home-greeting__name">{home.displayName}</span>
+              </h1>
+            </section>
 
+            <div className="home-overview">
               <section className="record-card">
                 <div className="record-moon" aria-hidden="true">
                   <span className="record-moon__disc" />
@@ -242,7 +276,77 @@ export default function HomePage() {
                   {copy.home.recordCta}
                 </Button>
               </section>
-            </section>
+
+              <section className="keyword-card">
+                <div className="keyword-head">
+                  <h2 className="keyword-title">{copy.home.keywordTitle}</h2>
+                  <div className="range-row">
+                    {RANGES.map((item) => (
+                      <button
+                        type="button"
+                        key={item.id}
+                        className={`range-item${range === item.id ? ' is-active' : ''}`}
+                        aria-pressed={range === item.id}
+                        onClick={() => setRange(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="keyword-tabs" role="tablist" aria-label="关键词类型">
+                  {KEYWORD_TABS.map((tab) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      key={tab.id}
+                      className={`keyword-tab${activeType === tab.id ? ' is-active' : ''}`}
+                      aria-selected={activeType === tab.id}
+                      onClick={() => setActiveType(tab.id)}
+                    >
+                      {tab.name}
+                    </button>
+                  ))}
+                </div>
+
+                {keywordList.length ? (
+                  <div className="keyword-chart">
+                    {keywordList.map((item, index) => (
+                      <button
+                        type="button"
+                        className={`keyword-bar keyword-bar--tone-${index % 5}`}
+                        key={item.word}
+                        aria-label={`${item.word}，出现 ${item.count} 次`}
+                        onClick={() =>
+                          navigate(`/archive?keyword=${encodeURIComponent(item.word)}`)
+                        }
+                      >
+                        <span className="keyword-bar__plot">
+                          <span
+                            className="keyword-bar__fill"
+                            style={{
+                              height: `${Math.max(12, Math.round((item.count / maxKeywordCount) * 80))}%`,
+                            }}
+                          >
+                            <span className="keyword-bar__count">{item.count}</span>
+                            <span className="keyword-bar__gloss" aria-hidden="true" />
+                            <span className="keyword-bar__sparkle" aria-hidden="true" />
+                          </span>
+                        </span>
+                        <span className="keyword-bar__word">{item.word}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="keyword-empty">
+                    {home.hasDreams
+                      ? '这段时间还没有重复出现的意象。'
+                      : '记下几个梦，这里会慢慢长出线索。'}
+                  </p>
+                )}
+              </section>
+            </div>
 
             <section className="home-quick" aria-label="常用功能">
               <div className="section-heading">
@@ -317,67 +421,11 @@ export default function HomePage() {
                 </div>
               )}
             </section>
-
-            <section className="keyword-card">
-              <div className="keyword-head">
-                <h2 className="keyword-title">{copy.home.keywordTitle}</h2>
-                <div className="range-row">
-                  {RANGES.map((item) => (
-                    <button
-                      type="button"
-                      key={item.id}
-                      className={`range-item${range === item.id ? ' is-active' : ''}`}
-                      aria-pressed={range === item.id}
-                      onClick={() => setRange(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="keyword-tabs" role="tablist" aria-label="关键词类型">
-                {KEYWORD_TABS.map((tab) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    key={tab.id}
-                    className={`keyword-tab${activeType === tab.id ? ' is-active' : ''}`}
-                    aria-selected={activeType === tab.id}
-                    onClick={() => setActiveType(tab.id)}
-                  >
-                    {tab.name}
-                  </button>
-                ))}
-              </div>
-
-              {keywordList.length ? (
-                <div className="keyword-grid">
-                  {keywordList.map((item) => (
-                    <button
-                      type="button"
-                      className="keyword-pill"
-                      key={item.word}
-                      onClick={() =>
-                        navigate(`/archive?keyword=${encodeURIComponent(item.word)}`)
-                      }
-                    >
-                      <span className="keyword-word">{item.word}</span>
-                      <span className="keyword-count">{item.count}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="keyword-empty">
-                  {home.hasDreams
-                    ? '这段时间还没有重复出现的意象。'
-                    : '记下几个梦，这里会慢慢长出线索。'}
-                </p>
-              )}
-            </section>
           </main>
         </div>
       </div>
+
+      <TourModal open={tourOpen} onClose={closeTour} />
     </div>
   );
 }

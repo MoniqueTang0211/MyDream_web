@@ -23,6 +23,26 @@
   animation: modal-rise var(--dur-base) ease-out;
 }
 
+.modal__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto var(--space-3);
+  border: 1px solid var(--border-soft-2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(247, 208, 138, 0.16), rgba(104, 91, 154, 0.28));
+  box-shadow: 0 0 30px rgba(185, 174, 209, 0.24);
+}
+
+.modal__brand-mark {
+  display: block;
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 4px 12px rgba(6, 4, 22, 0.35));
+}
+
 .modal__title {
   color: var(--fg-strong);
   font-size: var(--fs-title);

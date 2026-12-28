@@ -1,0 +1,160 @@
+.tour__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto var(--space-2);
+  border: 1px solid var(--border-gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(247, 208, 138, 0.18), rgba(104, 91, 154, 0.22));
+  color: var(--gold-bright);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tour__lead {
+  color: var(--fg-1);
+  font-size: var(--fs-body);
+  text-align: center;
+}
+
+.tour__points {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.tour__points li {
+  position: relative;
+  padding: 9px 12px 9px 26px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--fg-body);
+  font-size: var(--fs-note);
+  line-height: 1.55;
+}
+
+.tour__points li::before {
+  content: '';
+  position: absolute;
+  top: 1.05em;
+  left: 12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* 三列布局：左右两列等宽，步骤圆点居中，切换步骤时按钮区不跳动 */
+.tour__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-top: var(--space-4);
+}
+
+.tour__skip {
+  justify-self: start;
+  padding: 4px 2px;
+  color: var(--fg-tertiary);
+  font-size: var(--fs-note);
+  white-space: nowrap;
+}
+
+.tour__skip:hover {
+  color: var(--fg-1);
+}
+
+/* 最后一步隐藏「跳过」但保留占位，避免按钮区跳动 */
+.tour__skip.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tour__progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tour__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition:
+    width var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.tour__dot.is-active {
+  width: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-bright);
+}
+
+.tour__count {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tour__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tour__nav {
+  display: flex;
+  justify-self: end;
+  gap: 6px;
+}
+
+.tour__nav .btn {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 479px) {
+  /* 窄屏放不下单行：圆点单独居中一行，跳过与按钮保持在同一行不挤压 */
+  .tour__actions {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'progress progress'
+      'skip nav';
+    row-gap: 10px;
+  }
+
+  .tour__progress {
+    grid-area: progress;
+    justify-self: center;
+  }
+
+  .tour__skip {
+    grid-area: skip;
+  }
+
+  .tour__nav {
+    grid-area: nav;
+  }
+}

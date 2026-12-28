@@ -30,9 +30,8 @@ export default function SiteHeader() {
   return (
     <div className="site-header-wrap">
       <header className="site-header">
-        <button type="button" className="site-brand" onClick={() => navigate('/')}>
-          <span className="site-brand__eyebrow">{copy.brand.journal}</span>
-          <span className="site-brand__name">{copy.brand.archive}</span>
+        <button type="button" className="site-brand" onClick={() => navigate('/')} aria-label="梦境日记">
+          <img className="site-brand__logo" src="/brand/logo.png" alt="梦境日记" />
         </button>
 
         <nav className="site-nav" aria-label="主导航">
@@ -62,7 +61,7 @@ export default function SiteHeader() {
             onClick={() => navigate('/profile')}
             aria-label="我的"
           >
-            梦
+            <img className="site-avatar__img" src="/brand/mark.png" alt="" />
           </button>
         </div>
       </header>

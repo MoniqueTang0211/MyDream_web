@@ -9,11 +9,11 @@ import type { QuotaStatus } from './types';
 
 export function getStatus(now?: number): QuotaStatus {
   const current = now || Date.now();
-  const key = date.weekKey(current);
-  const limit = features.dreamCardWeeklyQuota || 1;
+  const key = date.dayKey(current);
+  const limit = features.dreamCardDailyQuota || 3;
   const record = adapter.readQuota();
 
-  const used = record && record.weekKey === key ? Math.min(record.used, limit) : 0;
+  const used = record && record.key === key ? Math.min(record.used, limit) : 0;
   const remaining = Math.max(0, limit - used);
 
   return {
@@ -21,7 +21,7 @@ export function getStatus(now?: number): QuotaStatus {
     used,
     limit,
     remaining,
-    nextAvailable: date.formatDate(date.nextWeekStart(current)),
+    nextAvailable: date.formatDate(date.nextDayStart(current)),
   };
 }
 
@@ -30,7 +30,7 @@ export function consume(now?: number): QuotaStatus {
   if (!status.allowed) return status;
 
   adapter.writeQuota({
-    weekKey: date.weekKey(now),
+    key: date.dayKey(now),
     used: status.used + 1,
   });
 

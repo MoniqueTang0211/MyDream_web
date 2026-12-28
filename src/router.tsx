@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, ScrollRestoration } from 'react-router-dom';
 import RouteError from '@/components/ErrorBoundary/RouteError';
 import RouteLoading from '@/components/ErrorBoundary/RouteLoading';
 import HomePage from '@/pages/home';
@@ -21,9 +21,13 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: (
-      <Suspense fallback={<RouteLoading />}>
-        <Outlet />
-      </Suspense>
+      <>
+        {/* 切换页面回到顶部，避免从长表单保存后落到结果页时还停在下方 */}
+        <ScrollRestoration />
+        <Suspense fallback={<RouteLoading />}>
+          <Outlet />
+        </Suspense>
+      </>
     ),
     errorElement: <RouteError />,
     children: [

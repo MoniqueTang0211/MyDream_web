@@ -4,6 +4,7 @@
  */
 import * as adapter from '../adapters/local.adapter';
 import { getCurrentUserId } from '../adapters/session';
+import { setAuthProfileName } from './auth.service';
 import type { UserProfile } from './types';
 
 export const DEFAULT_DISPLAY_NAME = '梦境旅人';
@@ -71,11 +72,14 @@ export function saveInitialName(input: string): boolean {
   if (!getCurrentUserId() || validateName(input)) return false;
   if (adapter.readUserProfile()?.name) return false;
 
-  return adapter.writeUserProfile({
-    name: normalizeName(input),
+  const name = normalizeName(input);
+  const saved = adapter.writeUserProfile({
+    name,
     nameChanges: [],
     updatedAt: Date.now(),
   });
+  if (saved) void setAuthProfileName(name);
+  return saved;
 }
 
 export function updateName(input: string): NameChangeResult {
@@ -118,5 +122,6 @@ export function updateName(input: string): NameChangeResult {
     return { ok: false, error: '昵称保存失败，请稍后重试', state };
   }
 
+  void setAuthProfileName(name);
   return { ok: true, state: getNameState() };
 }
